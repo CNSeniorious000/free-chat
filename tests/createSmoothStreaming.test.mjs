@@ -70,6 +70,15 @@ test('archives an interrupted stream immediately and only once', (t) => {
   assert.equal(stream.currentAssistantMessage(), '')
 })
 
+test('signals completion once when no text arrived', (t) => {
+  const { stream, archived: completions } = setup(t)
+  stream.start()
+  stream.finish(true)
+  advanceFrames()
+  assert.deepEqual(completions, [''])
+  assert.equal(stream.currentAssistantMessage(), '')
+})
+
 for (const reset of ['start', 'clear']) {
   test(`${reset} discards buffered content`, (t) => {
     const { stream, archived } = setup(t)

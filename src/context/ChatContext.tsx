@@ -267,6 +267,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     setStreaming(true)
     startStreaming()
     setCurrentError(null)
+    let interrupted = false
     try {
       const controller = new AbortController()
       setController(controller)
@@ -342,6 +343,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
         if (done) break
       }
     } catch(e) {
+      interrupted = true
       console.error(e)
       setStreaming(false)
       if ((e instanceof Error && e.name === 'AbortError'))
@@ -354,17 +356,17 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       }
       setCurrentError({ code: e instanceof Error ? e.name : 'FETCH_ERROR', message: e instanceof Error ? e.message : String(e) })
     } finally {
-      finishStreaming()
+      finishStreaming(interrupted)
     }
   }
 
   const archiveCurrentMessage = (content: string) => {
     batch(() => {
-      setMessageList([...messageList(), { role: 'assistant', content }])
+      if (content) setMessageList([...messageList(), { role: 'assistant', content }])
       setStreaming(false)
       setController(null)
     })
-    syncMessageList()
+    if (content) syncMessageList()
   }
 
   const clear = () => {
