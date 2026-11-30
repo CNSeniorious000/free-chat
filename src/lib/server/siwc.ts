@@ -413,7 +413,7 @@ export async function signOutSiwc(accountId?: string) {
 
 export async function getSiwcAccessToken(expectedAccountId?: string): Promise<string | undefined> {
   const snapshot = await withProfile(async(profile, save) => {
-    if (expectedAccountId && expectedAccountId !== profile.activeAccountId) throw new SiwcScopeError()
+    if (expectedAccountId && expectedAccountId !== (profile.activeAccountId ?? 'none')) throw new SiwcScopeError()
     const account = profile.accounts.find(account => account.id === profile.activeAccountId)
     const tokens = account?.tokens
     if (!account || !tokens) return
@@ -440,7 +440,7 @@ export async function getSiwcAccessToken(expectedAccountId?: string): Promise<st
 
   return withRefresh(async() => {
     const current = await withProfile(async(profile) => {
-      if (expectedAccountId && expectedAccountId !== profile.activeAccountId) throw new SiwcScopeError()
+      if (expectedAccountId && expectedAccountId !== (profile.activeAccountId ?? 'none')) throw new SiwcScopeError()
       const account = profile.accounts.find(account => account.id === profile.activeAccountId)
       const tokens = account?.tokens
       if (!account || !tokens) return

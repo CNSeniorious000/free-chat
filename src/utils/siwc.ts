@@ -50,7 +50,7 @@ export async function* iterateSiwcChat(messages: ChatMessage[], signal: AbortSig
   const response = await requireSiwcResponse(await fetch('/api/siwc/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ messages, model: localStorage.getItem(siwcStorageKey('model')) || undefined, accountScope: currentSiwcScope() }),
+    body: JSON.stringify({ messages, model: localStorage.getItem(siwcStorageKey('model')) || undefined, accountScope: currentSiwcScope() ?? 'none' }),
     signal,
   }))
   if (!response.body) throw new SiwcChatError('empty_stream', '模型未返回内容。')

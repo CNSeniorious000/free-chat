@@ -32,7 +32,7 @@ function errorResponse(error: unknown) {
 async function getAccess(context: APIContext, hosted: boolean, accountScope?: string) {
   if (hosted) {
     const connection = getHostedCodexConnection(context)
-    if (connection && accountScope && accountScope !== hostedCodexScope(context)) throw new ChatError(409, 'account_changed', 'ChatGPT 账号已在其他页面切换，请刷新页面。')
+    if (accountScope && accountScope !== hostedCodexScope(context)) throw new SiwcScopeError()
     return connection ? { connection } : undefined
   }
   const token = await getSiwcAccessToken(accountScope)
@@ -71,7 +71,7 @@ export const POST: APIRoute = async(context) => {
   try {
     const hosted = checkAccess(context)
     const input = await readChatInput(context.request)
-    return await streamSiwcChat(await getAccess(context, hosted, input.accountScope), input, context.request.signal)
+    return await streamSiwcChat(await getAccess(context, hosted, input.accountScope ?? 'none'), input, context.request.signal)
   } catch(error) {
     return errorResponse(error)
   }
