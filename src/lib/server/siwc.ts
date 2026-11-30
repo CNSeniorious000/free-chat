@@ -54,7 +54,7 @@ interface Attempt {
 }
 
 const attempts = new Map<string, Attempt>()
-const pendingTokens = new Map<string, Tokens>()
+const pendingTokens = new Map<string, { previousRefresh: string; tokens: Tokens }>()
 let profileQueue = Promise.resolve()
 let refreshQueue = Promise.resolve()
 const windowsAclChecks = new Map<string, Promise<void>>()
@@ -394,64 +394,57 @@ async function revoke(clientId: string, refreshToken: string) {
   return false
 }
 
+function pendingReplacement(account: Account) {
+  const pending = pendingTokens.get(account.id)
+  return pending && pending.previousRefresh === account.tokens?.refresh ? pending.tokens : undefined
+}
+
 export async function signOutSiwc(accountId?: string) {
   attempts.clear()
-  const snapshot = await withProfile(async(profile, save) => {
+  const snapshot = await withRefresh(() => withProfile(async(profile, save) => {
     const selected = accountId ?? profile.activeAccountId
     if (!selected) return undefined
     const account = accountFor(profile, selected)
-    const tokens = account.tokens
-    pendingTokens.delete(account.id)
+    const tokens = pendingReplacement(account) ?? account.tokens
     delete account.tokens
     if (profile.activeAccountId === selected) delete profile.activeAccountId
     await save()
+    pendingTokens.delete(account.id)
     return tokens ? { clientId: account.clientId, refresh: tokens.refresh } : undefined
-  })
+  }))
   if (!snapshot) return {}
   return { revoked: await revoke(snapshot.clientId, snapshot.refresh) }
 }
 
 export async function getSiwcAccessToken(expectedAccountId?: string): Promise<string | undefined> {
-  const snapshot = await withProfile(async(profile, save) => {
+  const readAccess = (previousRefresh?: string) => withProfile(async(profile, save) => {
     if (expectedAccountId && expectedAccountId !== (profile.activeAccountId ?? 'none')) throw new SiwcScopeError()
     const account = profile.accounts.find(account => account.id === profile.activeAccountId)
-    const tokens = account?.tokens
-    if (!account || !tokens) return
-    const now = Date.now()
-    const pending = pendingTokens.get(account.id)
-    if (pending) {
-      if (pending.expiresAt > now) {
-        account.tokens = pending
-        await save()
-        pendingTokens.delete(account.id)
-        return pending.access
-      }
-      pendingTokens.delete(account.id)
+    if (!account?.tokens) return
+    const restored = pendingReplacement(account)
+    if (restored) {
+      account.tokens = restored
+      await save()
     }
+    pendingTokens.delete(account.id)
+
+    const { tokens } = account
+    const now = Date.now()
+    const justRotated = restored || (previousRefresh !== undefined && tokens.refresh !== previousRefresh)
     if (tokens.expiresAt > now + 60_000) return tokens.access
+    if (justRotated && tokens.expiresAt > now) return tokens.access
     if (tokens.refreshAfter && tokens.refreshAfter > now) {
       if (tokens.expiresAt > now) return tokens.access
       throw new Error('The ChatGPT session cannot refresh yet.')
     }
     return { accountId: account.id, clientId: account.clientId, refresh: tokens.refresh, scope: tokens.scope }
   })
+  const snapshot = await readAccess()
   if (!snapshot) return
   if (typeof snapshot === 'string') return snapshot
 
   return withRefresh(async() => {
-    const current = await withProfile(async(profile) => {
-      if (expectedAccountId && expectedAccountId !== (profile.activeAccountId ?? 'none')) throw new SiwcScopeError()
-      const account = profile.accounts.find(account => account.id === profile.activeAccountId)
-      const tokens = account?.tokens
-      if (!account || !tokens) return
-      const now = Date.now()
-      if (tokens.expiresAt > now + 60_000) return tokens.access
-      if (tokens.refresh !== snapshot.refresh) {
-        if (tokens.expiresAt > now) return tokens.access
-        throw new Error('The ChatGPT session is refreshing in another request.')
-      }
-      return { accountId: account.id, clientId: account.clientId, refresh: tokens.refresh, scope: tokens.scope }
-    })
+    const current = await readAccess(snapshot.refresh)
     if (!current) return
     if (typeof current === 'string') return current
 
@@ -484,7 +477,7 @@ export async function getSiwcAccessToken(expectedAccountId?: string): Promise<st
       return
     }
     const tokens = readTokens(response.data, scope)
-    pendingTokens.set(current.accountId, tokens)
+    pendingTokens.set(current.accountId, { previousRefresh: current.refresh, tokens })
     return withProfile(async(profile, save) => {
       const account = profile.accounts.find(account => account.id === current.accountId)
       if (!account) throw new SiwcAccountError('Unknown ChatGPT account.')

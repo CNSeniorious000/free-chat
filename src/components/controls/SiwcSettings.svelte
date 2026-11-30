@@ -3,7 +3,7 @@
 
   import { onMount } from 'svelte'
 
-  import { isHostedSiwc, requireSiwcResponse, siwcStorageKey } from '@/utils/siwc'
+  import { currentSiwcScope, isHostedSiwc, requireSiwcResponse, siwcChatStorageKey } from '@/utils/siwc'
 
   interface Account {
     id: string;
@@ -34,8 +34,8 @@
 
   function chooseModel(value: string) {
     model = value
-    if (value) localStorage.setItem(siwcStorageKey('model'), value)
-    else localStorage.removeItem(siwcStorageKey('model'))
+    if (value) localStorage.setItem(siwcChatStorageKey('model'), value)
+    else localStorage.removeItem(siwcChatStorageKey('model'))
   }
 
   const handleModelChange: ChangeEventHandler<HTMLSelectElement> = event => chooseModel(event.currentTarget.value)
@@ -54,11 +54,12 @@
     if (lifetime.signal.aborted) return
     models = []
     if (accounts.some(account => account.id === activeAccountId && account.connected)) {
-      const catalog = await requireSiwcResponse(await fetch('/api/siwc/chat', { cache: 'no-store', signal: lifetime.signal }))
+      const query = new URLSearchParams({ accountScope: currentSiwcScope() ?? 'none' })
+      const catalog = await requireSiwcResponse(await fetch(`/api/siwc/chat?${query}`, { cache: 'no-store', signal: lifetime.signal }))
       const result = await catalog.json()
       if (lifetime.signal.aborted) return
       models = result.models
-      const saved = localStorage.getItem(siwcStorageKey('model'))
+      const saved = localStorage.getItem(siwcChatStorageKey('model'))
       chooseModel(models.find(entry => entry.id === saved)?.id ?? models[0]?.id ?? '')
       if (!models.length) await refreshAccounts()
     }
@@ -138,7 +139,6 @@
       if (action === 'select' && accountId !== activeAccountId) {
         activeAccountId = accountId
         models = []
-        chooseModel('')
       }
       const result = await response.json()
       if (lifetime.signal.aborted) return

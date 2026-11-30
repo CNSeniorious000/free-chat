@@ -60,7 +60,8 @@ async function readChatInput(request: Request): Promise<SiwcChatInput> {
 export const GET: APIRoute = async(context) => {
   try {
     const hosted = checkAccess(context)
-    const models = await listSiwcModels(await getAccess(context, hosted), context.request.signal)
+    const accountScope = context.url.searchParams.get('accountScope') ?? undefined
+    const models = await listSiwcModels(await getAccess(context, hosted, accountScope), context.request.signal)
     return Response.json({ models }, { headers: siwcHeaders })
   } catch(error) {
     return errorResponse(error)
