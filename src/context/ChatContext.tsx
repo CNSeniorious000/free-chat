@@ -145,7 +145,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }
 
   createEffect(() => {
-    if (messageList().at(-1)?.role === 'assistant') updateSuggestions()
+    if (messageList().at(-1)?.role === 'assistant') updateSuggestions().catch(console.warn)
     else if (messageList().length === 0) setSuggestions([])
   })
 

@@ -52,7 +52,7 @@ interface Attempt {
   nonce: string
   redirectUri: string
   expiresAt: number
-  exchange?: { clientId: string; data: Record<string, unknown> }
+  exchange?: { clientId: string; data: Record<string, unknown>; receivedAt: number }
 }
 
 const attempts = new Map<string, Attempt>()
@@ -290,13 +290,13 @@ async function tokenRequest(form: Record<string, string>) {
   return { ok: response.ok, data: record(await response.json()) }
 }
 
-function readTokens(data: Record<string, unknown>, scope: string): Tokens {
+function readTokens(data: Record<string, unknown>, scope: string, receivedAt = Date.now()): Tokens {
   if (typeof data.access_token !== 'string' || !data.access_token || typeof data.refresh_token !== 'string' || !data.refresh_token
     || typeof data.expires_in !== 'number' || !Number.isFinite(data.expires_in) || data.expires_in <= 0
     || typeof data.token_type !== 'string' || data.token_type.toLowerCase() !== 'bearer') throw new Error('Invalid SIWC token response.')
   const earliest = data.earliest_refresh_at
   const refreshAfter = typeof earliest === 'number' ? (earliest < 1e12 ? earliest * 1000 : earliest) : typeof earliest === 'string' ? Date.parse(earliest) : Number.NaN
-  return { access: data.access_token, refresh: data.refresh_token, expiresAt: Date.now() + data.expires_in * 1000, refreshAfter: Number.isFinite(refreshAfter) ? refreshAfter : undefined, scope }
+  return { access: data.access_token, refresh: data.refresh_token, expiresAt: receivedAt + data.expires_in * 1000, refreshAfter: Number.isFinite(refreshAfter) ? refreshAfter : undefined, scope }
 }
 
 async function verifyIdentity(idToken: unknown, clientId: string, nonce: string) {
@@ -346,7 +346,7 @@ export async function completeSiwcLogin(context: APIContext): Promise<'connected
     if (!pending.exchange) {
       const response = await tokenRequest({ grant_type: 'authorization_code', client_id: clientId, redirect_uri: pending.redirectUri, code, code_verifier: pending.verifier })
       if (!response.ok) return 'error'
-      pending.exchange = { clientId, data: response.data }
+      pending.exchange = { clientId, data: response.data, receivedAt: Date.now() }
     }
     const exchange = pending.exchange
     if (!exchange) return 'error'
@@ -354,7 +354,7 @@ export async function completeSiwcLogin(context: APIContext): Promise<'connected
     const existing = pending.accountId ? accountFor(profile, pending.accountId) : profile.accounts.find(account => account.clientId === exchange.clientId)
     if (existing && (existing.clientId !== exchange.clientId || existing.subject !== identity.subject)) return 'error'
     const scope = typeof exchange.data.scope === 'string' ? exchange.data.scope : pending.scope
-    const tokens = hasScope(scope) ? readTokens(exchange.data, scope) : undefined
+    const tokens = hasScope(scope) ? readTokens(exchange.data, scope, exchange.receivedAt) : undefined
     const baseLabel = identity.email || 'ChatGPT account'
     const dupe = profile.accounts.some(account => account.label === baseLabel)
     const id = existing?.id ?? randomUUID()

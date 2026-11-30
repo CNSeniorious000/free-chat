@@ -32,8 +32,8 @@
 | `PUBLIC_RIGHT_ALIGN_MY_MSG` | 用户消息是否右对齐 | `null` |
 | `PUBLIC_CL100K_BASE_JSON_URL` | 从 CDN 加载 `cl100k_base.json`，比如可以设为 [jsdelivr.net](https://cdn.jsdelivr.net/npm/tiktoken@1.0.10/encoders/cl100k_base.json) | `null` |
 | `PUBLIC_TIKTOKEN_BG_WASM_URL` | 从 CDN 加载 `tiktoken_bg.wasm`，比如可设为 [esm.sh](https://esm.sh/tiktoken/lite/tiktoken_bg.wasm) | `null` |
-| `PUBLIC_DEFAULT_MODEL` | 未选择模型时使用的默认模型 | `gpt-4o-mini` |
-| `PUBLIC_MODERATION_INTERVAL` | 内容审核请求的最小间隔（毫秒）；设为 `0` 可关闭 | `2000` |
+| `PUBLIC_DEFAULT_MODEL` | 未选择模型时使用的 Promplate 默认模型 | `gpt-4o-mini` |
+| `PUBLIC_MODERATION_INTERVAL` | 编辑或流式输出时的内容审核节流间隔（毫秒）。设为 `0` 可关闭内容审核 | `2000` |
 | `SUGGEST_MODEL` | 生成后续问题建议的模型 | `Qwen/Qwen2.5-7B-Instruct` |
 | `FREE_CHAT_SIWC_DIR` | 本机 SIWC 凭证目录 | `$XDG_CONFIG_HOME/free-chat` 或 `~/.config/free-chat` |
 | `FREE_CHAT_CODEX_PLATFORM_URL` | 托管 Codex 设备登录使用的 Platform HTTPS origin | `null` |
