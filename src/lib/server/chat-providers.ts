@@ -9,7 +9,7 @@ import { fetchHostedCodex } from './codex-platform'
 export interface SiwcChatInput {
   messages: ChatMessage[]
   model?: string
-  accountScope?: string
+  accountScope: string
 }
 
 type ChatEvent = { delta: string } | { done: true } | { error: ErrorMessage }

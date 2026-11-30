@@ -29,10 +29,10 @@ function errorResponse(error: unknown) {
   return Response.json({ error: failure.data }, { status: failure.status, headers })
 }
 
-async function getAccess(context: APIContext, hosted: boolean, accountScope?: string) {
+async function getAccess(context: APIContext, hosted: boolean, accountScope: string) {
   if (hosted) {
     const connection = getHostedCodexConnection(context)
-    if (accountScope && accountScope !== hostedCodexScope(context)) throw new SiwcScopeError()
+    if (accountScope !== hostedCodexScope(context)) throw new SiwcScopeError()
     return connection ? { connection } : undefined
   }
   const token = await getSiwcAccessToken(accountScope)
@@ -41,6 +41,12 @@ async function getAccess(context: APIContext, hosted: boolean, accountScope?: st
 
 function isChatMessage(value: unknown): value is ChatMessage {
   return !!value && typeof value === 'object' && 'role' in value && (value.role === 'system' || value.role === 'user' || value.role === 'assistant') && 'content' in value && typeof value.content === 'string'
+}
+
+function readAccountScope(value: unknown = 'none') {
+  if (typeof value !== 'string' || !/^[\w-]{1,64}$/.test(value))
+    throw new ChatError(400, 'invalid_account_scope', '无效的账号作用域。')
+  return value
 }
 
 async function readChatInput(request: Request): Promise<SiwcChatInput> {
@@ -52,15 +58,13 @@ async function readChatInput(request: Request): Promise<SiwcChatInput> {
     throw new ChatError(400, 'invalid_messages', '请提供有效的对话消息。')
   if (model !== undefined && (typeof model !== 'string' || !model.trim() || model.length > 256))
     throw new ChatError(400, 'invalid_model', '请选择有效的模型。')
-  if (accountScope !== undefined && (typeof accountScope !== 'string' || !/^[\w-]{1,64}$/.test(accountScope)))
-    throw new ChatError(400, 'invalid_account_scope', '无效的账号作用域。')
-  return { messages, model: model?.trim(), accountScope }
+  return { messages, model: model?.trim(), accountScope: readAccountScope(accountScope) }
 }
 
 export const GET: APIRoute = async(context) => {
   try {
     const hosted = checkAccess(context)
-    const accountScope = context.url.searchParams.get('accountScope') ?? undefined
+    const accountScope = readAccountScope(context.url.searchParams.get('accountScope') ?? undefined)
     const models = await listSiwcModels(await getAccess(context, hosted, accountScope), context.request.signal)
     return Response.json({ models }, { headers: siwcHeaders })
   } catch(error) {
@@ -72,7 +76,7 @@ export const POST: APIRoute = async(context) => {
   try {
     const hosted = checkAccess(context)
     const input = await readChatInput(context.request)
-    return await streamSiwcChat(await getAccess(context, hosted, input.accountScope ?? 'none'), input, context.request.signal)
+    return await streamSiwcChat(await getAccess(context, hosted, input.accountScope), input, context.request.signal)
   } catch(error) {
     return errorResponse(error)
   }
