@@ -40,6 +40,7 @@ const siwcErrors: Record<string, string> = {
   invalid_codex_connection_credentials: 'Platform 连接凭据无效，请检查部署配置。',
   codex_connection_busy: 'ChatGPT 连接正在更新，请稍后重试。',
   codex_authorization_unavailable: 'ChatGPT 登录服务暂时不可用，请稍后重试。',
+  codex_models_unavailable: '暂时无法获取可用模型列表，请稍后重试。',
 }
 
 export class ChatError extends Error {
