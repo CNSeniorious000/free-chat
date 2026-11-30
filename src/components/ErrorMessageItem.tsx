@@ -17,8 +17,8 @@ export default ({ data, onRetry }: Props) => {
 
   onMount(() => {
     if (data.code.startsWith('siwc:')) return
-    fetchTranslation(data.code).then(setTitle)
-    fetchTranslation(data.message).then(setDescription)
+    fetchTranslation(data.code).then(setTitle).catch(() => {})
+    fetchTranslation(data.message).then(setDescription).catch(() => {})
   })
 
   return (

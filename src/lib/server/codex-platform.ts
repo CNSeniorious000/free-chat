@@ -86,10 +86,12 @@ export async function pollHostedCodex(context: APIContext): Promise<{ status: 'p
 
 export async function signOutHostedCodex(context: APIContext) {
   const connection = getHostedCodexConnection(context)
-  if (connection) {
+  context.cookies.delete(connectionCookie, cookieOptions)
+  if (!connection) return { disconnected: true, revoked: true }
+  try {
     const result = await responseJson(await fetchHostedCodex(connection, '', 'DELETE', context.request.signal))
-    if (result.connected !== false) throw new Error('Platform did not disconnect the account.')
-    context.cookies.delete(connectionCookie, cookieOptions)
+    return { disconnected: true, revoked: result.connected === false }
+  } catch {
+    return { disconnected: true, revoked: false }
   }
-  return { disconnected: true }
 }

@@ -182,7 +182,9 @@
         } else {
           let reloadNotice = ''
           if (action === 'logout')
-            reloadNotice = hosted ? '已断开连接。你也可在 ChatGPT 设置中撤销授权。' : result.revoked === false ? '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。' : ''
+            reloadNotice = hosted
+              ? result.revoked === false ? '已在本地断开，但 Platform 未确认清理；请稍后从 ChatGPT 设置撤销授权。' : '已断开连接。你也可在 ChatGPT 设置中撤销授权。'
+              : result.revoked === false ? '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。' : ''
           reloadWithSettings(reloadNotice)
         }
       }

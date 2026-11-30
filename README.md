@@ -10,7 +10,7 @@
 
 - `main`: the base branch containing all the styles
 - `endless`: includes token-based message list trimming
-- `promplate-demo`: active developed, for demonstrating the usage of [`promplate`](http://promplate.dev/)
+- `promplate-demo`: actively developed, for demonstrating the usage of [`promplate`](http://promplate.dev/)
 
 ## Environment Variables
 
@@ -32,6 +32,13 @@ You can control the website through environment variables.
 | `PUBLIC_RIGHT_ALIGN_MY_MSG` | whether user messages should be right-aligned | `null` |
 | `PUBLIC_CL100K_BASE_JSON_URL` | CDN url for `cl100k_base.json`, such as [file at jsdelivr.net](https://cdn.jsdelivr.net/npm/tiktoken@1.0.10/encoders/cl100k_base.json) | `null` |
 | `PUBLIC_TIKTOKEN_BG_WASM_URL` | CDN url for `tiktoken_bg.wasm`, such as [file at esm.sh](https://esm.sh/tiktoken/lite/tiktoken_bg.wasm) | `null` |
+| `PUBLIC_DEFAULT_MODEL` | Default model when none is selected. | `gpt-4o-mini` |
+| `PUBLIC_MODERATION_INTERVAL` | Minimum interval between moderation requests in milliseconds; set to `0` to disable. | `2000` |
+| `SUGGEST_MODEL` | Model used to generate follow-up suggestions. | `Qwen/Qwen2.5-7B-Instruct` |
+| `FREE_CHAT_SIWC_DIR` | Local SIWC credential directory. | `$XDG_CONFIG_HOME/free-chat` or `~/.config/free-chat` |
+| `FREE_CHAT_CODEX_PLATFORM_URL` | Platform HTTPS origin used for hosted Codex device login. | `null` |
+| `FREE_CHAT_CODEX_APP_KEY` | Server-only app key shared with Platform for the hosted Codex routes. | `null` |
+| `FREE_CHAT_CODEX_PUBLIC_ORIGIN` | Browser-facing HTTPS origin when a reverse proxy terminates TLS. | `null` |
 
 ## Sign in with ChatGPT
 

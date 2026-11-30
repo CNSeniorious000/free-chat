@@ -81,6 +81,7 @@ class API {
     }
   }
 
+  @retry(3)
   async* iterateSuggestion(messages: ChatMessage[]) {
     if (messages.length === 0 || messages.at(-1)?.role === 'user') return
 
@@ -90,6 +91,7 @@ class API {
       body: JSON.stringify({ messages, model: SUGGEST_MODEL }),
       headers: { 'content-type': 'application/json' },
     })
+    if (!res.ok) throw new Error(await res.text())
 
     let whole = ''
 

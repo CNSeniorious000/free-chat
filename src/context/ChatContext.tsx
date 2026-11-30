@@ -347,7 +347,6 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       if ((e instanceof Error && e.name === 'AbortError'))
         return
       if (siwc) {
-        clearStreaming()
         setController(null)
         const { code, message } = e instanceof SiwcChatError ? e : { code: 'request_failed', message: 'ChatGPT 请求失败，请重试。' }
         setCurrentError({ code: `siwc:${code}`, message })

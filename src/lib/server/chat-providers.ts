@@ -35,6 +35,11 @@ const siwcErrors: Record<string, string> = {
   invalid_api_key: 'OpenAI 未接受当前 ChatGPT 登录凭证。',
   model_not_found: '当前 ChatGPT 账号无法使用所选模型。',
   rate_limit_exceeded: '触发了请求频率限制，请稍后重试。',
+  codex_connection_required: 'ChatGPT 连接已失效，请重新登录。',
+  codex_connection_unavailable: 'Platform 暂时不可用，请稍后重试。',
+  invalid_codex_connection_credentials: 'Platform 连接凭据无效，请检查部署配置。',
+  codex_connection_busy: 'ChatGPT 连接正在更新，请稍后重试。',
+  codex_authorization_unavailable: 'ChatGPT 登录服务暂时不可用，请稍后重试。',
 }
 
 export class ChatError extends Error {
