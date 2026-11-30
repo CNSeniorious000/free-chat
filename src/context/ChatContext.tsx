@@ -361,12 +361,13 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }
 
   const archiveCurrentMessage = (content: string) => {
+    const hasText = Boolean(content.trim())
     batch(() => {
-      if (content) setMessageList([...messageList(), { role: 'assistant', content }])
+      if (hasText) setMessageList([...messageList(), { role: 'assistant', content }])
       setStreaming(false)
       setController(null)
     })
-    if (content) syncMessageList()
+    if (hasText) syncMessageList()
   }
 
   const clear = () => {
