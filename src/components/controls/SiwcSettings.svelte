@@ -27,9 +27,11 @@
   let notice = $state('')
   let problem = $state('')
   let device = $state<Device>()
+  let copied = $state(false)
   const hosted = isHostedSiwc()
   const lifetime = new AbortController()
   let pollTimer: ReturnType<typeof setTimeout> | undefined
+  let copyTimer: ReturnType<typeof setTimeout> | undefined
   let polling: AbortController | undefined
 
   function chooseModel(value: string) {
@@ -79,6 +81,18 @@
     polling?.abort()
     polling = undefined
     device = undefined
+  }
+
+  async function copyDeviceCode() {
+    if (!device) return
+    try {
+      await navigator.clipboard.writeText(device.userCode)
+      copied = true
+      clearTimeout(copyTimer)
+      copyTimer = setTimeout(() => { copied = false }, 1500)
+    } catch {
+      problem = '复制失败，请手动选择设备代码。'
+    }
   }
 
   function reloadWithSettings(noticeText = '') {
@@ -193,6 +207,7 @@
     return () => {
       lifetime.abort()
       stopPolling()
+      clearTimeout(copyTimer)
     }
   })
 </script>
@@ -231,7 +246,10 @@
       <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 hover:bg-$c-fg-10 disabled:op-50" disabled={busy} onclick={() => manage('logout', activeAccount?.id)}>退出</button>
       {#if !hosted}<button type="button" class="rounded bg-$c-fg-5 px-2 py-1 hover:bg-$c-fg-10 disabled:op-50" disabled={busy} onclick={() => manage('login')}>添加账号</button>{/if}
     {:else if device}
-      <p class="w-full" role="status">在 OpenAI 输入设备代码：<code class="select-all font-mono">{device.userCode}</code></p>
+      <div class="w-full flex flex-wrap items-center gap-2">
+        <span role="status">在 OpenAI 输入设备代码：<code class="select-all font-mono">{device.userCode}</code></span>
+        <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 text-sm hover:bg-$c-fg-10" title="复制设备代码" aria-label="复制设备代码" onclick={() => void copyDeviceCode()}>{copied ? '已复制' : '复制代码'}</button>
+      </div>
       <a class="rounded bg-$c-fg px-2 py-1 text-$c-bg" href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer">打开 OpenAI 验证页</a>
       <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 hover:bg-$c-fg-10" onclick={() => { stopPolling(); void manage('cancel') }}>取消</button>
     {:else}
