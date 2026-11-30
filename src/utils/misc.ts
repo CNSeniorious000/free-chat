@@ -19,6 +19,8 @@ function createAbortSignal() {
   return controller.signal
 }
 
+class NonRetryableError extends Error {}
+
 function retry(times: number) {
   return function(_target: any, propertyKey: string, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value
@@ -30,9 +32,7 @@ function retry(times: number) {
             yield* originalMethod.apply(this, args)
             return
           } catch(error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-              throw error // AbortError should not be retried
-            }
+            if (error instanceof NonRetryableError || (error instanceof Error && error.name === 'AbortError')) throw error
             console.error(`Attempt ${i + 1} failed. Retrying...`, error)
           }
         }
@@ -82,20 +82,25 @@ class API {
   }
 
   @retry(3)
-  async* iterateSuggestion(messages: ChatMessage[]) {
+  async* iterateSuggestion(messages: ChatMessage[], signal: AbortSignal) {
     if (messages.length === 0 || messages.at(-1)?.role === 'user') return
 
     const res = await fetch(`${promplateBaseUrl}/single/suggest`, {
-      signal: createAbortSignal(),
+      signal,
       method: 'PUT',
       body: JSON.stringify({ messages, model: SUGGEST_MODEL }),
       headers: { 'content-type': 'application/json' },
     })
-    if (!res.ok) throw new Error(await res.text())
+    if (!res.ok) {
+      const message = await res.text()
+      if (res.status < 500 && res.status !== 408 && res.status !== 429) throw new NonRetryableError(message)
+      throw new Error(message)
+    }
 
     let whole = ''
 
     for await (const delta of responseToAsyncIterator(res)) {
+      if (signal.aborted) return
       whole += delta
       const json = splitReasoningPart(whole)[1]
       if (json)
@@ -123,4 +128,4 @@ const api = new API()
 export const iterateTitle = api.iterateTitle.bind(api)
 export const fetchTranslation = api.fetchTranslation.bind(api)
 export const fetchModeration = api.fetchModeration.bind(api)
-export const iterateSuggestion = api.iterateSuggestion.bind(api)
+export const iterateSuggestion = (messages: ChatMessage[]) => api.iterateSuggestion(messages, createAbortSignal())
