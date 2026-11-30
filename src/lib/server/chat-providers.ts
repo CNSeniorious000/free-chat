@@ -104,9 +104,11 @@ export async function listSiwcModels(access: SiwcAccess | undefined, signal: Abo
 
   const { response, requestId } = await fetchUpstream(access, '/models', signal)
   if ('connection' in access) {
-    const result = await response.json().catch(() => null) as { data?: { id?: unknown }[] } | null
+    const result = await response.json().catch(() => null) as { data?: { id?: unknown, name?: unknown }[] } | null
     if (!Array.isArray(result?.data)) throw new ChatError(502, 'invalid_catalog', 'Platform 未返回可用的模型列表。', requestId)
-    return result.data.flatMap(model => typeof model?.id === 'string' && model.id ? [{ id: model.id, name: model.id }] : [])
+    return result.data.flatMap(model => typeof model?.id === 'string' && model.id
+      ? [{ id: model.id, name: typeof model.name === 'string' && model.name ? model.name : model.id }]
+      : [])
   }
   const result = await response.json().catch(() => null) as { models?: { visibility?: unknown, slug?: unknown, display_name?: unknown }[] } | null
   if (!Array.isArray(result?.models)) throw new ChatError(502, 'invalid_catalog', 'OpenAI 未返回可用的模型列表。', requestId)
