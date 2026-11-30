@@ -1,7 +1,8 @@
 ---
 import { pwaInfo } from 'virtual:pwa-info'
 import { HEAD_SCRIPTS } from 'astro:env/client'
-import { isHostedCodexRequest } from '@/lib/server/codex-platform'
+import { hostedCodexScope, isHostedCodexRequest } from '@/lib/server/codex-platform'
+import { getSiwcChatScope } from '@/lib/server/siwc'
 
 export interface Props {
   title: string;
@@ -9,10 +10,12 @@ export interface Props {
 
 const { title } = Astro.props
 const origin = Astro.request.headers.get('host')
+const hostedCodex = isHostedCodexRequest(Astro)
+const siwcScope = hostedCodex ? hostedCodexScope(Astro) : await getSiwcChatScope()
 ---
 
 <!DOCTYPE html>
-<html class="transition-background-color duration-200 ease-out" class:list={Astro.cookies.get('dark')?.boolean() ? ['dark'] : []} data-hosted-codex={isHostedCodexRequest(Astro) ? 'true' : undefined}>
+<html class="transition-background-color duration-200 ease-out" class:list={Astro.cookies.get('dark')?.boolean() ? ['dark'] : []} data-hosted-codex={hostedCodex ? 'true' : undefined} data-siwc-scope={siwcScope}>
   <head>
     <meta charset="UTF-8" />
     <meta name="X-Frame-Options" content="sameorigin">

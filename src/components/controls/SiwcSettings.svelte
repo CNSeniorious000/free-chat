@@ -80,6 +80,14 @@
     device = undefined
   }
 
+  function reloadWithSettings(noticeText = '') {
+    if (noticeText) sessionStorage.setItem('siwc-reload-notice', noticeText)
+    const url = new URL(window.location.href)
+    url.searchParams.set('provider-settings', '1')
+    url.searchParams.delete('siwc')
+    window.location.replace(url)
+  }
+
   function schedulePoll(challenge: Device, controller: AbortController, interval = challenge.interval) {
     const remaining = Math.max(0, challenge.deadline - performance.now())
     pollTimer = setTimeout(() => void pollDevice(challenge, controller), Math.min(interval * 1000, remaining))
@@ -104,8 +112,7 @@
       device = undefined
       if (status === 'connected') {
         busy = true
-        notice = '已连接 ChatGPT。'
-        await refresh()
+        reloadWithSettings('已连接 ChatGPT。')
       } else {
         notice = status === 'expired' ? '设备代码已过期，请重试。' : '未获 ChatGPT 授权。'
       }
@@ -146,10 +153,15 @@
           window.location.assign(result.url)
         }
       } else {
-        if (action === 'cancel') notice = '已取消登录。'
-        else if (hosted) notice = '已断开连接。你也可在 ChatGPT 设置中撤销授权。'
-        else notice = result.revoked === false ? '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。' : ''
-        await refresh()
+        if (action === 'cancel') {
+          notice = '已取消登录。'
+          await refresh()
+        } else {
+          let reloadNotice = ''
+          if (action === 'logout')
+            reloadNotice = hosted ? '已断开连接。你也可在 ChatGPT 设置中撤销授权。' : result.revoked === false ? '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。' : ''
+          reloadWithSettings(reloadNotice)
+        }
       }
     } catch(error) {
       if (!lifetime.signal.aborted) problem = error instanceof Error ? error.message : 'ChatGPT 账号操作失败。'
@@ -165,6 +177,11 @@
   }
 
   onMount(() => {
+    const reloadNotice = sessionStorage.getItem('siwc-reload-notice')
+    if (reloadNotice) {
+      notice = reloadNotice
+      sessionStorage.removeItem('siwc-reload-notice')
+    }
     const url = new URL(window.location.href)
     const result = url.searchParams.get('siwc')
     if (!hosted && result) {

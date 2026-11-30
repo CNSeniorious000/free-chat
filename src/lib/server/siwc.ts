@@ -1,11 +1,13 @@
 import type { APIContext } from 'astro'
 
 import { Buffer } from 'node:buffer'
+import { execFile } from 'node:child_process'
 import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, mkdir, open, rename, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
 
 const issuer = 'https://auth.openai.com'
 const resource = 'https://api.openai.com/v1'
@@ -15,6 +17,7 @@ const attemptSeconds = 600
 const dynamicClient = 'dynamic_agent_client'
 const planScope = 'chatgpt.tokens.use.direct'
 const reauthErrors = new Set(['invalid_grant', 'invalid_refresh_token', 'token_expired', 'refresh_token_expired', 'refresh_token_invalidated', 'refresh_token_reused'])
+const execFileAsync = promisify(execFile)
 
 interface Tokens {
   access: string
@@ -50,12 +53,70 @@ interface Attempt {
   expiresAt: number
 }
 
-let attempt: Attempt | undefined
+const attempts = new Map<string, Attempt>()
+const pendingTokens = new Map<string, Tokens>()
 let profileQueue = Promise.resolve()
+let refreshQueue = Promise.resolve()
+const windowsAclChecks = new Map<string, Promise<void>>()
 
 export const siwcHeaders = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }
 
 export class SiwcAccountError extends Error {}
+
+export class SiwcScopeError extends Error {}
+
+function attemptCookie(state: string) {
+  return `${callbackCookie}-${state}`
+}
+
+function pruneAttempts() {
+  const now = Date.now()
+  for (const [state, pending] of attempts) {
+    if (pending.expiresAt <= now) attempts.delete(state)
+  }
+}
+
+function withRefresh<T>(operation: () => Promise<T>): Promise<T> {
+  const result = refreshQueue.then(operation)
+  refreshQueue = result.then(() => {}, () => {})
+  return result
+}
+
+async function verifyWindowsAcl(path: string) {
+  if (process.platform !== 'win32') return
+  const cached = windowsAclChecks.get(path)
+  if (cached) return cached
+  const check = (async() => {
+    const script = [
+      '$ErrorActionPreference = \'Stop\'',
+      '$acl = Get-Acl -LiteralPath $env:FREE_CHAT_SIWC_ACL_PATH',
+      '$me = [System.Security.Principal.WindowsIdentity]::GetCurrent()',
+      '$allowed = @($me.User.Value, \'S-1-5-18\', \'S-1-5-32-544\')',
+      '$bad = @()',
+      'foreach ($ace in $acl.Access) {',
+      '  if ($ace.AccessControlType -ne \'Allow\') { continue }',
+      '  try { $sid = $ace.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value }',
+      '  catch { $sid = $ace.IdentityReference.Value }',
+      '  if ($allowed -notcontains $sid) { $bad += $ace.IdentityReference.Value }',
+      '}',
+      'if ($bad.Count) { Write-Output ($bad -join "`n"); exit 2 }',
+    ].join('\n')
+    try {
+      await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+        env: { ...process.env, FREE_CHAT_SIWC_ACL_PATH: path },
+        timeout: 5000,
+        windowsHide: true,
+      })
+    } catch {
+      throw new Error('SIWC needs a private data directory.')
+    }
+  })().catch((error) => {
+    windowsAclChecks.delete(path)
+    throw error
+  })
+  windowsAclChecks.set(path, check)
+  return check
+}
 
 export function isLocalSiwcRequest(context: Pick<APIContext, 'request' | 'url' | 'clientAddress'>): boolean {
   if (process.env.OUTPUT === 'netlify' || process.env.OUTPUT === 'vercel' || process.env.NETLIFY || process.env.VERCEL) return false
@@ -85,11 +146,16 @@ function hasScope(scope: string): boolean {
   return scope.split(/\s+/).includes(planScope)
 }
 
+function profileDirectory() {
+  return resolve(process.env.FREE_CHAT_SIWC_DIR || join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'free-chat'))
+}
+
 async function profilePath() {
-  const directory = resolve(process.env.FREE_CHAT_SIWC_DIR || join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'free-chat'))
+  const directory = profileDirectory()
   await mkdir(directory, { recursive: true, mode: 0o700 })
   const info = await lstat(directory)
   if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) throw new Error('SIWC needs a private data directory.')
+  await verifyWindowsAcl(directory)
   return join(directory, 'siwc.json')
 }
 
@@ -101,6 +167,7 @@ async function readProfile(path: string): Promise<Profile | undefined> {
   try {
     const info = await file.stat()
     if (!info.isFile() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) throw new Error('SIWC needs a private credential file.')
+    await verifyWindowsAcl(path)
     return JSON.parse(await file.readFile('utf8')) as Profile
   } finally {
     await file.close()
@@ -108,18 +175,24 @@ async function readProfile(path: string): Promise<Profile | undefined> {
 }
 
 async function writeProfile(path: string, profile: Profile) {
-  const temporary = `${path}.${randomUUID()}.tmp`
-  const file = await open(temporary, 'wx', 0o600)
-  try {
+  for (let attempt = 0; ; attempt++) {
+    const temporary = `${path}.${randomUUID()}.tmp`
+    const file = await open(temporary, 'wx', 0o600)
     try {
-      await file.writeFile(JSON.stringify(profile))
-      await file.sync()
+      try {
+        await file.writeFile(JSON.stringify(profile))
+        await file.sync()
+      } finally {
+        await file.close()
+      }
+      await rename(temporary, path)
+      return
+    } catch(error) {
+      if (attempt === 2) throw error
+      await new Promise(resolveWait => setTimeout(resolveWait, 50 * (attempt + 1)))
     } finally {
-      await file.close()
+      await rm(temporary, { force: true })
     }
-    await rename(temporary, path)
-  } finally {
-    await rm(temporary, { force: true })
   }
 }
 
@@ -148,8 +221,22 @@ export async function getSiwcAccounts() {
   }
 }
 
+export async function getSiwcChatScope() {
+  try {
+    const directory = profileDirectory()
+    const info = await lstat(directory).catch(() => undefined)
+    if (!info) return 'none'
+    if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) throw new Error('SIWC needs a private data directory.')
+    await verifyWindowsAcl(directory)
+    return (await readProfile(join(directory, 'siwc.json')))?.activeAccountId ?? 'none'
+  } catch {
+    return 'unavailable'
+  }
+}
+
 export async function startSiwcLogin(context: APIContext, accountId?: string) {
   return withProfile(async(profile, save) => {
+    pruneAttempts()
     const account = accountId ? accountFor(profile, accountId) : undefined
     const clientId = account?.clientId ?? dynamicClient
     await save()
@@ -178,9 +265,9 @@ export async function startSiwcLogin(context: APIContext, accountId?: string) {
     }).toString()
     if (clientId === dynamicClient) url.searchParams.set('agent_name_hint', 'free-chat')
     if (account?.needsConsent) url.searchParams.set('prompt', 'consent')
-    attempt = pending
+    attempts.set(pending.state, pending)
     // OAuth requires HTTP loopback; bind state to a separate host-only, HttpOnly cookie.
-    context.cookies.set(callbackCookie, pending.binding, { path: callbackPath, httpOnly: true, sameSite: 'lax', maxAge: attemptSeconds })
+    context.cookies.set(attemptCookie(pending.state), pending.binding, { path: callbackPath, httpOnly: true, sameSite: 'lax', maxAge: attemptSeconds })
     return url.href
   })
 }
@@ -235,14 +322,15 @@ async function verifyIdentity(idToken: unknown, clientId: string, nonce: string)
 
 export async function completeSiwcLogin(context: APIContext): Promise<'connected' | 'denied' | 'error'> {
   const { searchParams, origin, pathname } = context.url
-  const pending = attempt
+  const state = searchParams.get('state')
+  const pending = state && /^[\w-]{43}$/.test(state) ? attempts.get(state) : undefined
   if (!pending || pending.expiresAt <= Date.now() || pending.redirectUri !== `${origin}${pathname}`
-    || pending.binding !== context.cookies.get(callbackCookie)?.value || pending.state !== searchParams.get('state')) return 'error'
+    || pending.binding !== context.cookies.get(attemptCookie(pending.state))?.value) return 'error'
 
   return withProfile(async(profile, save) => {
-    if (attempt !== pending) return 'error'
-    attempt = undefined
-    context.cookies.delete(callbackCookie, { path: callbackPath, httpOnly: true, sameSite: 'lax' })
+    if (attempts.get(pending.state) !== pending) return 'error'
+    attempts.delete(pending.state)
+    context.cookies.delete(attemptCookie(pending.state), { path: callbackPath, httpOnly: true, sameSite: 'lax' })
     const error = searchParams.get('error')
     if (error) return error === 'access_denied' ? 'denied' : 'error'
     const code = searchParams.get('code')
@@ -278,7 +366,7 @@ export async function selectSiwcAccount(accountId: string) {
   return withProfile(async(profile, save) => {
     if (!accountFor(profile, accountId).tokens) throw new SiwcAccountError('Sign in to this ChatGPT account first.')
     profile.activeAccountId = accountId
-    attempt = undefined
+    attempts.clear()
     await save()
   })
 }
@@ -307,48 +395,107 @@ async function revoke(clientId: string, refreshToken: string) {
 }
 
 export async function signOutSiwc(accountId?: string) {
-  return withProfile(async(profile, save) => {
-    attempt = undefined
+  attempts.clear()
+  const snapshot = await withProfile(async(profile, save) => {
     const selected = accountId ?? profile.activeAccountId
-    if (!selected) return {}
+    if (!selected) return undefined
     const account = accountFor(profile, selected)
-    const revoked = account.tokens ? await revoke(account.clientId, account.tokens.refresh) : undefined
+    const tokens = account.tokens
+    pendingTokens.delete(account.id)
     delete account.tokens
     if (profile.activeAccountId === selected) delete profile.activeAccountId
     await save()
-    return { revoked }
+    return tokens ? { clientId: account.clientId, refresh: tokens.refresh } : undefined
   })
+  if (!snapshot) return {}
+  return { revoked: await revoke(snapshot.clientId, snapshot.refresh) }
 }
 
-export async function getSiwcAccessToken(): Promise<string | undefined> {
-  return withProfile(async(profile, save) => {
+export async function getSiwcAccessToken(expectedAccountId?: string): Promise<string | undefined> {
+  const snapshot = await withProfile(async(profile, save) => {
+    if (expectedAccountId && expectedAccountId !== profile.activeAccountId) throw new SiwcScopeError()
     const account = profile.accounts.find(account => account.id === profile.activeAccountId)
     const tokens = account?.tokens
     if (!account || !tokens) return
     const now = Date.now()
+    const pending = pendingTokens.get(account.id)
+    if (pending) {
+      if (pending.expiresAt > now) {
+        account.tokens = pending
+        await save()
+        pendingTokens.delete(account.id)
+        return pending.access
+      }
+      pendingTokens.delete(account.id)
+    }
     if (tokens.expiresAt > now + 60_000) return tokens.access
     if (tokens.refreshAfter && tokens.refreshAfter > now) {
       if (tokens.expiresAt > now) return tokens.access
       throw new Error('The ChatGPT session cannot refresh yet.')
     }
-    const response = await tokenRequest({ grant_type: 'refresh_token', client_id: account.clientId, refresh_token: tokens.refresh })
+    return { accountId: account.id, clientId: account.clientId, refresh: tokens.refresh, scope: tokens.scope }
+  })
+  if (!snapshot) return
+  if (typeof snapshot === 'string') return snapshot
+
+  return withRefresh(async() => {
+    const current = await withProfile(async(profile) => {
+      if (expectedAccountId && expectedAccountId !== profile.activeAccountId) throw new SiwcScopeError()
+      const account = profile.accounts.find(account => account.id === profile.activeAccountId)
+      const tokens = account?.tokens
+      if (!account || !tokens) return
+      const now = Date.now()
+      if (tokens.expiresAt > now + 60_000) return tokens.access
+      if (tokens.refresh !== snapshot.refresh) {
+        if (tokens.expiresAt > now) return tokens.access
+        throw new Error('The ChatGPT session is refreshing in another request.')
+      }
+      return { accountId: account.id, clientId: account.clientId, refresh: tokens.refresh, scope: tokens.scope }
+    })
+    if (!current) return
+    if (typeof current === 'string') return current
+
+    const response = await tokenRequest({ grant_type: 'refresh_token', client_id: current.clientId, refresh_token: current.refresh })
     if (!response.ok) {
       if (typeof response.data.error === 'string' && reauthErrors.has(response.data.error)) {
-        delete account.tokens
-        await save()
+        await withProfile(async(profile, save) => {
+          const account = profile.accounts.find(account => account.id === current.accountId)
+          if (account?.tokens?.refresh === current.refresh) {
+            pendingTokens.delete(current.accountId)
+            delete account.tokens
+            await save()
+          }
+        })
         return
       }
       throw new Error('Could not refresh the ChatGPT session.')
     }
-    const scope = typeof response.data.scope === 'string' ? response.data.scope : tokens.scope
+    const scope = typeof response.data.scope === 'string' ? response.data.scope : current.scope
     if (!hasScope(scope)) {
-      delete account.tokens
-      account.needsConsent = true
-      await save()
+      await withProfile(async(profile, save) => {
+        const account = profile.accounts.find(account => account.id === current.accountId)
+        if (account?.tokens?.refresh === current.refresh) {
+          pendingTokens.delete(current.accountId)
+          delete account.tokens
+          account.needsConsent = true
+          await save()
+        }
+      })
       return
     }
-    account.tokens = readTokens(response.data, scope)
-    await save()
-    return account.tokens.access
+    const tokens = readTokens(response.data, scope)
+    pendingTokens.set(current.accountId, tokens)
+    return withProfile(async(profile, save) => {
+      const account = profile.accounts.find(account => account.id === current.accountId)
+      if (!account) throw new SiwcAccountError('Unknown ChatGPT account.')
+      if (account.tokens?.refresh !== current.refresh) {
+        pendingTokens.delete(current.accountId)
+        return account.tokens?.access
+      }
+      account.tokens = tokens
+      await save()
+      pendingTokens.delete(current.accountId)
+      return tokens.access
+    })
   })
 }

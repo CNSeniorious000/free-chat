@@ -10,6 +10,17 @@ export function siwcStorageKey(key: string) {
   return isHostedSiwc() ? `siwc:hosted:${key}` : `siwc:${key}`
 }
 
+export function currentSiwcScope() {
+  if (typeof document === 'undefined') return
+  const scope = document.documentElement.dataset.siwcScope
+  return scope && scope !== 'none' && scope !== 'unavailable' ? scope : undefined
+}
+
+export function siwcChatStorageKey(key: string) {
+  const scope = currentSiwcScope()
+  return scope ? `siwc:chat:${scope}:${key}` : siwcStorageKey(key)
+}
+
 export function isSiwcOrigin() {
   return typeof window !== 'undefined' && (isHostedSiwc() || (window.location.protocol === 'http:' && window.location.hostname === '127.0.0.1'))
 }
@@ -39,7 +50,7 @@ export async function* iterateSiwcChat(messages: ChatMessage[], signal: AbortSig
   const response = await requireSiwcResponse(await fetch('/api/siwc/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ messages, model: localStorage.getItem(siwcStorageKey('model')) || undefined }),
+    body: JSON.stringify({ messages, model: localStorage.getItem(siwcStorageKey('model')) || undefined, accountScope: currentSiwcScope() }),
     signal,
   }))
   if (!response.body) throw new SiwcChatError('empty_stream', '模型未返回内容。')

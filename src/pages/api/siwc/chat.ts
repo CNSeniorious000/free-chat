@@ -4,8 +4,8 @@ import type { SiwcChatInput } from '@/lib/server/chat-providers'
 import type { ChatMessage } from '@/types'
 
 import { ChatError, listSiwcModels, streamSiwcChat } from '@/lib/server/chat-providers'
-import { getHostedCodexConnection, isHostedCodexRequest } from '@/lib/server/codex-platform'
-import { getSiwcAccessToken, isLocalSiwcRequest, isSameOriginChatRequest, siwcHeaders } from '@/lib/server/siwc'
+import { getHostedCodexConnection, hostedCodexScope, isHostedCodexRequest } from '@/lib/server/codex-platform'
+import { getSiwcAccessToken, isLocalSiwcRequest, isSameOriginChatRequest, siwcHeaders, SiwcScopeError } from '@/lib/server/siwc'
 import { readSiwcRequestJson } from '@/lib/server/siwc-request'
 import { MAX_SIWC_MESSAGES } from '@/types'
 
@@ -22,18 +22,20 @@ function checkAccess(context: APIContext) {
 }
 
 function errorResponse(error: unknown) {
+  if (error instanceof SiwcScopeError) error = new ChatError(409, 'account_changed', 'ChatGPT 账号已在其他页面切换，请刷新页面。')
   const failure = error instanceof ChatError ? error : new ChatError(503, 'chat_unavailable', '暂时无法使用 ChatGPT，请稍后重试。')
   const headers = new Headers(siwcHeaders)
   if (failure.requestId) headers.set('X-Request-Id', failure.requestId)
   return Response.json({ error: failure.data }, { status: failure.status, headers })
 }
 
-async function getAccess(context: APIContext, hosted: boolean) {
+async function getAccess(context: APIContext, hosted: boolean, accountScope?: string) {
   if (hosted) {
     const connection = getHostedCodexConnection(context)
+    if (connection && accountScope && accountScope !== hostedCodexScope(context)) throw new ChatError(409, 'account_changed', 'ChatGPT 账号已在其他页面切换，请刷新页面。')
     return connection ? { connection } : undefined
   }
-  const token = await getSiwcAccessToken()
+  const token = await getSiwcAccessToken(accountScope)
   return token ? { token } : undefined
 }
 
@@ -44,13 +46,15 @@ function isChatMessage(value: unknown): value is ChatMessage {
 async function readChatInput(request: Request): Promise<SiwcChatInput> {
   const payload = await readSiwcRequestJson(request)
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new ChatError(400, 'invalid_request', '无效的对话请求。')
-  const { messages, model } = payload as Record<string, unknown>
+  const { messages, model, accountScope } = payload as Record<string, unknown>
 
   if (!Array.isArray(messages) || messages.length > MAX_SIWC_MESSAGES || !messages.every(isChatMessage) || !messages.some(message => message.role === 'user' && message.content.trim()))
     throw new ChatError(400, 'invalid_messages', '请提供有效的对话消息。')
   if (model !== undefined && (typeof model !== 'string' || !model.trim() || model.length > 256))
     throw new ChatError(400, 'invalid_model', '请选择有效的模型。')
-  return { messages, model: model?.trim() }
+  if (accountScope !== undefined && (typeof accountScope !== 'string' || !/^[\w-]{1,64}$/.test(accountScope)))
+    throw new ChatError(400, 'invalid_account_scope', '无效的账号作用域。')
+  return { messages, model: model?.trim(), accountScope }
 }
 
 export const GET: APIRoute = async(context) => {
@@ -67,7 +71,7 @@ export const POST: APIRoute = async(context) => {
   try {
     const hosted = checkAccess(context)
     const input = await readChatInput(context.request)
-    return await streamSiwcChat(await getAccess(context, hosted), input, context.request.signal)
+    return await streamSiwcChat(await getAccess(context, hosted, input.accountScope), input, context.request.signal)
   } catch(error) {
     return errorResponse(error)
   }

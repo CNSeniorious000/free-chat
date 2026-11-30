@@ -9,6 +9,7 @@ import { fetchHostedCodex } from './codex-platform'
 export interface SiwcChatInput {
   messages: ChatMessage[]
   model?: string
+  accountScope?: string
 }
 
 type ChatEvent = { delta: string } | { done: true } | { error: ErrorMessage }
@@ -46,6 +47,19 @@ export class ChatError extends Error {
   }
 }
 
+async function fetchWithHeadersTimeout(input: string, init: RequestInit, signal: AbortSignal, timeoutMs = 30_000) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  if (signal.aborted) abort()
+  else signal.addEventListener('abort', abort, { once: true })
+  const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), timeoutMs)
+  try {
+    return await fetch(input, { ...init, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 function upstreamError(status: number, code?: unknown, requestId?: string) {
   if (typeof code === 'string' && Object.hasOwn(siwcErrors, code)) return new ChatError(status, code, siwcErrors[code], requestId)
 
@@ -65,7 +79,7 @@ async function fetchUpstream(access: SiwcAccess, path: '/models' | '/responses',
     } else {
       const headers = new Headers({ Accept: payload ? 'text/event-stream' : 'application/json', Authorization: `Bearer ${access.token}` })
       if (payload) headers.set('Content-Type', 'application/json')
-      response = await fetch(`${siwcBaseUrl}${path}`, { method, body: payload ? JSON.stringify(payload) : undefined, headers, redirect: 'error', signal })
+      response = await fetchWithHeadersTimeout(`${siwcBaseUrl}${path}`, { method, body: payload ? JSON.stringify(payload) : undefined, headers, redirect: 'error' }, signal)
     }
   } catch {
     throw new ChatError(502, 'upstream_unreachable', 'connection' in access ? '无法连接 Platform。' : '无法连接 OpenAI。')

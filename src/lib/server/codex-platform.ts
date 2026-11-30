@@ -1,7 +1,7 @@
 import type { APIContext } from 'astro'
 
 import { FREE_CHAT_CODEX_APP_KEY, FREE_CHAT_CODEX_PLATFORM_URL } from 'astro:env/server'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 import { isLocalSiwcRequest } from './siwc'
 
@@ -24,6 +24,11 @@ export function isHostedCodexRequest(context: Pick<APIContext, 'request' | 'url'
 export function getHostedCodexConnection(context: APIContext) {
   const connection = context.cookies.get(connectionCookie)?.value
   return connection && /^[\w-]{43}$/.test(connection) ? connection : undefined
+}
+
+export function hostedCodexScope(context: APIContext) {
+  const connection = getHostedCodexConnection(context)
+  return connection ? createHash('sha256').update(connection).digest('base64url').slice(0, 16) : 'none'
 }
 
 export async function fetchHostedCodex(connection: string, path: CodexPath, method: 'GET' | 'POST' | 'DELETE', signal: AbortSignal, payload?: object) {
