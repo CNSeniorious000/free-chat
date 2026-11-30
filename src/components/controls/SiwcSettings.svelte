@@ -27,7 +27,7 @@
   let notice = $state('')
   let problem = $state('')
   let device = $state<Device>()
-  let copied = $state(false)
+  let copyStatus = $state<'copying' | 'copied' | 'failed'>()
   const hosted = isHostedSiwc()
   const lifetime = new AbortController()
   let pollTimer: ReturnType<typeof setTimeout> | undefined
@@ -76,22 +76,31 @@
     }))
   }
 
+  function clearDevice() {
+    device = undefined
+    clearTimeout(copyTimer)
+    copyStatus = undefined
+  }
+
   function stopPolling() {
     clearTimeout(pollTimer)
     polling?.abort()
     polling = undefined
-    device = undefined
+    clearDevice()
   }
 
   async function copyDeviceCode() {
-    if (!device) return
+    const challenge = device
+    if (!challenge || copyStatus === 'copying') return
+    clearTimeout(copyTimer)
+    copyStatus = 'copying'
     try {
-      await navigator.clipboard.writeText(device.userCode)
-      copied = true
-      clearTimeout(copyTimer)
-      copyTimer = setTimeout(() => { copied = false }, 1500)
+      await navigator.clipboard.writeText(challenge.userCode)
+      if (device !== challenge) return
+      copyStatus = 'copied'
+      copyTimer = setTimeout(() => { copyStatus = undefined }, 1500)
     } catch {
-      problem = '复制失败，请手动选择设备代码。'
+      if (device === challenge) copyStatus = 'failed'
     }
   }
 
@@ -124,7 +133,7 @@
         schedulePoll(challenge, controller, Math.max(challenge.interval, Number(response.headers.get('retry-after')) || 0))
         return
       }
-      device = undefined
+      clearDevice()
       if (status === 'connected') {
         busy = true
         reloadWithSettings('已连接 ChatGPT。')
@@ -133,7 +142,7 @@
       }
     } catch(error) {
       if (controller.signal.aborted) return
-      device = undefined
+      clearDevice()
       problem = error instanceof Error ? error.message : 'ChatGPT 设备登录失败。'
     } finally {
       if (!controller.signal.aborted && !device) {
@@ -207,7 +216,6 @@
     return () => {
       lifetime.abort()
       stopPolling()
-      clearTimeout(copyTimer)
     }
   })
 </script>
@@ -248,7 +256,9 @@
     {:else if device}
       <div class="w-full flex flex-wrap items-center gap-2">
         <span role="status">在 OpenAI 输入设备代码：<code class="select-all font-mono">{device.userCode}</code></span>
-        <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 text-sm hover:bg-$c-fg-10" title="复制设备代码" aria-label="复制设备代码" onclick={() => void copyDeviceCode()}>{copied ? '已复制' : '复制代码'}</button>
+        <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 text-sm hover:bg-$c-fg-10" title="复制设备代码" aria-disabled={copyStatus === 'copying'} onclick={() => void copyDeviceCode()}>{copyStatus === 'copied' ? '已复制' : '复制代码'}</button>
+        <span class="sr-only" role="status">{copyStatus === 'copied' ? '已复制设备代码。' : ''}</span>
+        {#if copyStatus === 'failed'}<p class="w-full" role="alert">复制失败，请手动选择设备代码。</p>{/if}
       </div>
       <a class="rounded bg-$c-fg px-2 py-1 text-$c-bg" href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer">打开 OpenAI 验证页</a>
       <button type="button" class="rounded bg-$c-fg-5 px-2 py-1 hover:bg-$c-fg-10" onclick={() => { stopPolling(); void manage('cancel') }}>取消</button>
