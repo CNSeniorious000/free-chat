@@ -45,12 +45,14 @@ interface Profile {
 interface Attempt {
   accountId?: string
   clientId: string
+  scope: string
   state: string
   binding: string
   verifier: string
   nonce: string
   redirectUri: string
   expiresAt: number
+  exchange?: { clientId: string; data: Record<string, unknown> }
 }
 
 const attempts = new Map<string, Attempt>()
@@ -243,6 +245,7 @@ export async function startSiwcLogin(context: APIContext, accountId?: string) {
     const pending: Attempt = {
       accountId,
       clientId,
+      scope: `openid profile email offline_access resource.invoke ${planScope}`,
       state: randomBytes(32).toString('base64url'),
       binding: randomBytes(32).toString('base64url'),
       verifier: randomBytes(64).toString('base64url'),
@@ -256,7 +259,7 @@ export async function startSiwcLogin(context: APIContext, accountId?: string) {
       ext_agent_host_id: profile.hostId,
       response_type: 'code',
       redirect_uri: pending.redirectUri,
-      scope: `openid profile email offline_access resource.invoke ${planScope}`,
+      scope: pending.scope,
       resource,
       state: pending.state,
       nonce: pending.nonce,
@@ -329,26 +332,33 @@ export async function completeSiwcLogin(context: APIContext): Promise<'connected
 
   return withProfile(async(profile, save) => {
     if (attempts.get(pending.state) !== pending) return 'error'
-    attempts.delete(pending.state)
-    context.cookies.delete(attemptCookie(pending.state), { path: callbackPath, httpOnly: true, sameSite: 'lax' })
     const error = searchParams.get('error')
-    if (error) return error === 'access_denied' ? 'denied' : 'error'
+    if (error) {
+      attempts.delete(pending.state)
+      context.cookies.delete(attemptCookie(pending.state), { path: callbackPath, httpOnly: true, sameSite: 'lax' })
+      return error === 'access_denied' ? 'denied' : 'error'
+    }
     const code = searchParams.get('code')
     const returnedClient = searchParams.get('client_id')
     const clientId = pending.clientId === dynamicClient ? returnedClient : pending.clientId
     if (!code || !clientId || !/^[\w-]{1,200}$/.test(clientId) || clientId === dynamicClient || (returnedClient !== null && returnedClient !== clientId)) return 'error'
 
-    const response = await tokenRequest({ grant_type: 'authorization_code', client_id: clientId, redirect_uri: pending.redirectUri, code, code_verifier: pending.verifier })
-    if (!response.ok) return 'error'
-    const identity = await verifyIdentity(response.data.id_token, clientId, pending.nonce)
-    const existing = pending.accountId ? accountFor(profile, pending.accountId) : profile.accounts.find(account => account.clientId === clientId)
-    if (existing && (existing.clientId !== clientId || existing.subject !== identity.subject)) return 'error'
-    const scope = typeof response.data.scope === 'string' ? response.data.scope : ''
-    const tokens = hasScope(scope) ? readTokens(response.data, scope) : undefined
+    if (!pending.exchange) {
+      const response = await tokenRequest({ grant_type: 'authorization_code', client_id: clientId, redirect_uri: pending.redirectUri, code, code_verifier: pending.verifier })
+      if (!response.ok) return 'error'
+      pending.exchange = { clientId, data: response.data }
+    }
+    const exchange = pending.exchange
+    if (!exchange) return 'error'
+    const identity = await verifyIdentity(exchange.data.id_token, exchange.clientId, pending.nonce)
+    const existing = pending.accountId ? accountFor(profile, pending.accountId) : profile.accounts.find(account => account.clientId === exchange.clientId)
+    if (existing && (existing.clientId !== exchange.clientId || existing.subject !== identity.subject)) return 'error'
+    const scope = typeof exchange.data.scope === 'string' ? exchange.data.scope : pending.scope
+    const tokens = hasScope(scope) ? readTokens(exchange.data, scope) : undefined
     const baseLabel = identity.email || 'ChatGPT account'
     const dupe = profile.accounts.some(account => account.label === baseLabel)
     const id = existing?.id ?? randomUUID()
-    const account: Account = existing ?? { id, subject: identity.subject, clientId, label: dupe ? `${baseLabel} · ${id.slice(0, 8)}` : baseLabel }
+    const account: Account = existing ?? { id, subject: identity.subject, clientId: exchange.clientId, label: dupe ? `${baseLabel} · ${id.slice(0, 8)}` : baseLabel }
     if (!existing) profile.accounts.push(account)
     account.tokens = tokens
     if (tokens) {
@@ -358,6 +368,8 @@ export async function completeSiwcLogin(context: APIContext): Promise<'connected
       account.needsConsent = true
     }
     await save()
+    attempts.delete(pending.state)
+    context.cookies.delete(attemptCookie(pending.state), { path: callbackPath, httpOnly: true, sameSite: 'lax' })
     return tokens ? 'connected' : 'denied'
   })
 }
