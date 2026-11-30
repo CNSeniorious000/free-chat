@@ -13,7 +13,7 @@ const platformOrigin = platformUrl && (platformHttps || platformLoopback) && pla
 const connectionCookie = '__Host-free-chat-codex'
 const cookieOptions = { path: '/', secure: true, httpOnly: true, sameSite: 'strict' } as const
 const verificationUri = 'https://auth.openai.com/codex/device'
-const platformTimeoutMs = 7500
+const platformTimeoutMs = 20_000
 
 type CodexPath = '' | '/device' | '/device/token' | '/v1/models' | '/v1/responses'
 
