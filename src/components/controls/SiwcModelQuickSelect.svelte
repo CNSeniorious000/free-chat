@@ -70,7 +70,7 @@
 {#if available}
   <label class="max-w-38 min-w-0 items-center gap-1 text-xs hidden sm:flex">
     <span class="sr-only">模型</span>
-    <select class="min-w-0 rounded bg-$c-fg-5 px-1.5 py-1 text-xs outline-none" value={model} onchange={handleChange}>
+    <select class="min-w-0 rounded bg-$c-fg-5 px-1.5 py-1 text-xs outline-none focus-visible:ring-(2 $c-fg-70)" value={model} onchange={handleChange}>
       {#each models as entry (entry.id)}
         <option value={entry.id}>{entry.name}</option>
       {/each}

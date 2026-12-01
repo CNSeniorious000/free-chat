@@ -103,7 +103,7 @@
         {#if providerProblem}<p class="text-sm" role="alert">{providerProblem}</p>{/if}
       {/if}
       {#if siwc}
-        <SiwcSettings />
+        <SiwcSettings {show} />
       {:else}
         <Selector />
       {/if}

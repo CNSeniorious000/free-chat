@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ChangeEventHandler } from 'svelte/elements'
 
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
 
   import { currentSiwcScope, isHostedSiwc, requireSiwcResponse, siwcChatStorageKey } from '@/utils/siwc'
 
@@ -17,12 +17,14 @@
     deadline: number;
   }
 
+  const { show }: { show: boolean } = $props()
+
   let accounts = $state<Account[]>([])
   let activeAccountId = $state<string>()
   const activeAccount = $derived(accounts.find(account => account.id === activeAccountId))
   let models = $state<{ id: string; name: string }[]>([])
   let model = $state('')
-  let busy = $state(true)
+  let busy = $state(false)
   let ready = $state(false)
   let notice = $state('')
   let problem = $state('')
@@ -202,6 +204,23 @@
     if (account) void manage(account.connected ? 'select' : 'login', account.id)
   }
 
+  async function refreshOnOpen() {
+    if (busy || device) return
+    busy = true
+    problem = ''
+    try {
+      await refresh()
+    } catch(error) {
+      if (!lifetime.signal.aborted) problem = error instanceof Error ? error.message : String(error)
+    } finally {
+      busy = false
+    }
+  }
+
+  $effect(() => {
+    if (show) untrack(() => void refreshOnOpen())
+  })
+
   onMount(() => {
     const reloadNotice = sessionStorage.getItem('siwc-reload-notice')
     if (reloadNotice) {
@@ -215,7 +234,6 @@
       url.searchParams.delete('siwc')
       window.history.replaceState(null, '', url)
     }
-    refresh().catch((error) => { if (!lifetime.signal.aborted) problem = error.message }).finally(() => { busy = false })
     const syncModel = () => {
       const saved = localStorage.getItem(siwcChatStorageKey('model'))
       if (saved && models.some(entry => entry.id === saved)) model = saved
@@ -230,14 +248,14 @@
 </script>
 
 <div class="flex items-start justify-between gap-3">
-  <div class="flex min-w-0 items-start gap-2">
+  <div class="min-w-0 flex items-start gap-2">
     <span class="i-ph-chat-circle-dots-fill mt-0.5 shrink-0 text-base op-55"></span>
     <div class="min-w-0">
       <p class="text-sm">{activeAccount?.connected ? '使用 ChatGPT 订阅额度' : '登录后可使用 ChatGPT 订阅额度'}</p>
       <p class="mt-0.5 text-xs op-55">凭证只在服务端保存，不会显示在浏览器。</p>
     </div>
   </div>
-  <a class="shrink-0 text-xs op-55 underline-offset-2 hover:underline" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">管理用量</a>
+  <a class="shrink-0 text-xs underline-offset-2 op-55 hover:underline" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">管理用量</a>
 </div>
 {#if notice}<p class="rounded-md bg-$c-fg-5 px-2.5 py-1.5 text-xs op-80" role="status">{notice}</p>{/if}
 {#if problem}<p class="rounded-md bg-red/10 px-2.5 py-1.5 text-xs text-red" role="alert">{problem}</p>{/if}
@@ -251,7 +269,7 @@
   {#if !hosted && accounts.length}
     <label class="flex items-center gap-2 text-sm">
       <span class="w-12 shrink-0 text-xs op-55">账号</span>
-      <select class="min-w-0 flex-1 rounded-md bg-$c-fg-5 px-2 py-1.5 outline-none transition-colors hover:bg-$c-fg-10 disabled:op-50" value={activeAccountId ?? ''} disabled={busy} onchange={handleAccountChange}>
+      <select class="min-w-0 flex-1 rounded-md bg-$c-fg-5 px-2 py-1.5 outline-none transition-colors hover:bg-$c-fg-10 disabled:op-50 focus-visible:ring-(2 $c-fg-70)" value={activeAccountId ?? ''} disabled={busy} onchange={handleAccountChange}>
         {#if !activeAccountId}<option value="" disabled>选择账号</option>{/if}
         {#each accounts as account (account.id)}
           <option value={account.id}>{account.label}{account.connected ? '' : ' · 已退出'}</option>
@@ -262,7 +280,7 @@
   {#if models.length}
     <label class="flex items-center gap-2 text-sm">
       <span class="w-12 shrink-0 text-xs op-55">模型</span>
-      <select class="min-w-0 flex-1 rounded-md bg-$c-fg-5 px-2 py-1.5 outline-none transition-colors hover:bg-$c-fg-10 disabled:op-50" value={model} onchange={handleModelChange} disabled={busy}>
+      <select class="min-w-0 flex-1 rounded-md bg-$c-fg-5 px-2 py-1.5 outline-none transition-colors hover:bg-$c-fg-10 disabled:op-50 focus-visible:ring-(2 $c-fg-70)" value={model} onchange={handleModelChange} disabled={busy}>
         {#each models as entry (entry.id)}
           <option value={entry.id}>{entry.name}</option>
         {/each}
@@ -282,7 +300,7 @@
     <div class="rounded-md bg-$c-fg-5 p-2.5">
       <p class="text-xs op-55">在 OpenAI 验证页输入设备代码</p>
       <div class="mt-1.5 flex flex-wrap items-center gap-2">
-        <code class="select-all rounded bg-$c-bg px-2 py-1 font-mono text-base tracking-widest">{device.userCode}</code>
+        <code class="select-all rounded bg-$c-bg px-2 py-1 text-base tracking-widest font-mono">{device.userCode}</code>
         <button type="button" class="rounded-md bg-$c-bg px-2 py-1 text-xs text-$c-fg-80 transition-colors hover:bg-$c-fg-10 disabled:op-50" title="复制设备代码" aria-disabled={copyStatus === 'copying'} onclick={() => void copyDeviceCode()}>{copyStatus === 'copied' ? '已复制' : '复制代码'}</button>
         <span class="sr-only" role="status">{copyStatus === 'copied' ? '已复制设备代码。' : ''}</span>
       </div>
@@ -293,6 +311,6 @@
       <button type="button" class="rounded-md bg-$c-fg-5 px-2.5 py-1.5 text-sm transition-colors hover:bg-$c-fg-10" onclick={() => { stopPolling(); void manage('cancel') }}>取消</button>
     </div>
   {:else}
-    <button type="button" data-oai-siwc-button="" class="w-full rounded-md bg-$c-fg px-3 py-2 text-sm text-$c-bg transition-opacity hover:op-85 disabled:op-50" disabled={busy} onclick={() => manage('login', activeAccount?.id)}>Continue with ChatGPT</button>
+    <button type="button" data-oai-siwc-button="" class="w-full rounded-md bg-$c-fg px-3 py-2 text-sm text-$c-bg transition-opacity disabled:op-50 hover:op-85" disabled={busy} onclick={() => manage('login', activeAccount?.id)}>Continue with ChatGPT</button>
   {/if}
 {/if}
