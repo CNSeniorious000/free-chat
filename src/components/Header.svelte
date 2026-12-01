@@ -7,6 +7,7 @@
 
   import { ripple } from '../utils/ripple'
   import Ad from './Ad.svelte'
+  import SiwcModelQuickSelect from './controls/SiwcModelQuickSelect.svelte'
   import FlipText from './FlipText.svelte'
   import Inview from './Inview.svelte'
   import Settings from './Settings.svelte'
@@ -24,15 +25,28 @@
 
   let status = $state('Checking backend status...')
 
-  onMount(async() => {
-    try {
-      const res = await fetch(`${baseUrl}/heartbeat`)
-      await res.text()
-      status = 'Receive backend greeting.'
-      setTimeout(() => status = '', 1000)
-    } catch(e) {
-      status = `Error: ${(e as Error).message}`
-      setTimeout(() => status = '', 5000)
+  onMount(() => {
+    let statusTimer: ReturnType<typeof setTimeout> | undefined
+    const controller = new AbortController()
+    const setTemporaryStatus = (value: string, delay: number) => {
+      status = value
+      clearTimeout(statusTimer)
+      statusTimer = setTimeout(() => status = '', delay)
+    }
+    void (async() => {
+      try {
+        const res = await fetch(`${baseUrl}/heartbeat`, { signal: controller.signal })
+        if (controller.signal.aborted) return
+        await res.text()
+        if (controller.signal.aborted) return
+        setTemporaryStatus('Receive backend greeting.', 1000)
+      } catch(e) {
+        if (!controller.signal.aborted) setTemporaryStatus(`Error: ${(e as Error).message}`, 5000)
+      }
+    })()
+    return () => {
+      controller.abort()
+      clearTimeout(statusTimer)
     }
   })
 </script>
@@ -51,6 +65,7 @@
       </a>
     </div>
     <div class="flex">
+      <SiwcModelQuickSelect />
       <button use:ripple={{ color: 'var(--c-fg-10)', maxRadius: 60 }} class="grid h-10 w-10 place-items-center rounded-md transition-background-color @hover:bg-$c-fg-5 <md:transition-colors" onclick={() => { showSettings = !showSettings }} aria-label="open settings">
         <span class="i-ph-gear-six-fill text-lg transition-transform duration-300" class:rotate-30={showSettings}></span>
       </button>
