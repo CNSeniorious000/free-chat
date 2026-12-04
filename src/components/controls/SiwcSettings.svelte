@@ -37,13 +37,21 @@
   let polling: AbortController | undefined
 
   function chooseModel(value: string) {
-    model = value
     if (value) localStorage.setItem(siwcChatStorageKey('model'), value)
     else localStorage.removeItem(siwcChatStorageKey('model'))
+    model = value
     document.dispatchEvent(new Event('siwc-model-change'))
   }
 
-  const handleModelChange: ChangeEventHandler<HTMLSelectElement> = event => chooseModel(event.currentTarget.value)
+  const handleModelChange: ChangeEventHandler<HTMLSelectElement> = ({ currentTarget }) => {
+    try {
+      chooseModel(currentTarget.value)
+      problem = ''
+    } catch {
+      currentTarget.value = model
+      problem = '无法保存模型选择。'
+    }
+  }
 
   async function refreshAccounts() {
     const status = await requireSiwcResponse(await fetch('/api/siwc', { cache: 'no-store', signal: lifetime.signal }))

@@ -93,7 +93,7 @@ class API {
     })
     if (!res.ok) {
       const message = await res.text()
-      if (res.status < 500 && res.status !== 408 && res.status !== 429) throw new NonRetryableError(message)
+      if (res.status < 500 && res.status !== 408) throw new NonRetryableError(message)
       throw new Error(message)
     }
 

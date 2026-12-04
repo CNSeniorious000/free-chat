@@ -12,22 +12,30 @@
 
   let models = $state<Model[]>([])
   let model = $state('')
+  let problem = $state('')
   const available = $derived(models.length > 0)
   let catalogRequest: AbortController | undefined
 
   function saveModel(value: string) {
     if (value) localStorage.setItem(siwcChatStorageKey('model'), value)
     else localStorage.removeItem(siwcChatStorageKey('model'))
+    model = value
     document.dispatchEvent(new Event('siwc-model-change'))
   }
 
   const handleChange: ChangeEventHandler<HTMLSelectElement> = ({ currentTarget }) => {
-    model = currentTarget.value
-    saveModel(model)
+    try {
+      saveModel(currentTarget.value)
+      problem = ''
+    } catch {
+      currentTarget.value = model
+      problem = '无法保存模型选择。'
+    }
   }
 
   async function refresh() {
     catalogRequest?.abort()
+    problem = ''
     if (!isSiwcEnabled()) {
       models = []
       return
@@ -41,8 +49,8 @@
       if (request.signal.aborted || !Array.isArray(result.models)) return
       models = result.models
       const saved = localStorage.getItem(siwcChatStorageKey('model'))
-      model = models.find(entry => entry.id === saved)?.id ?? models[0]?.id ?? ''
-      if (model) saveModel(model)
+      const selected = models.find(entry => entry.id === saved)?.id ?? models[0]?.id
+      if (selected) saveModel(selected)
     } catch {
       if (!request.signal.aborted) {
         models = []
@@ -68,12 +76,13 @@
 </script>
 
 {#if available}
-  <label class="max-w-38 min-w-0 items-center gap-1 text-xs hidden sm:flex">
+  <label class="relative max-w-38 min-w-0 items-center gap-1 text-xs hidden sm:flex">
     <span class="sr-only">模型</span>
     <select class="min-w-0 rounded bg-$c-fg-5 px-1.5 py-1 text-xs outline-none focus-visible:ring-(2 $c-fg-70)" value={model} onchange={handleChange}>
       {#each models as entry (entry.id)}
         <option value={entry.id}>{entry.name}</option>
       {/each}
     </select>
+    {#if problem}<span class="absolute right-0 top-full z-10 w-max rounded-md bg-$c-bg px-2 py-1 text-red" role="alert">{problem}</span>{/if}
   </label>
 {/if}
