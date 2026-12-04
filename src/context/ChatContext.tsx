@@ -161,7 +161,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     mounted() && setPageTitle(title())
   })
 
-  const moderationCache: Record<string, string[]> = {}
+  const moderationCache: Record<string, string[]> = Object.create(null)
 
   let hasBeenInformed = 0
 
