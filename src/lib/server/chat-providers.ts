@@ -14,6 +14,7 @@ export interface SiwcChatInput {
 
 type ChatEvent = { delta: string } | { done: true } | { error: ErrorMessage }
 export type SiwcAccess = { token: string } | { connection: string }
+type Upstream = 'Platform' | 'OpenAI'
 
 const siwcBaseUrl = 'https://api.openai.com/v1'
 const localUpstreamTimeoutMs = 30_000
@@ -67,18 +68,19 @@ async function fetchWithHeadersTimeout(input: string, init: RequestInit, signal:
   }
 }
 
-function upstreamError(status: number, code?: unknown, requestId?: string) {
+function upstreamError(upstream: Upstream, status: number, code?: unknown, requestId?: string) {
   if (typeof code === 'string' && Object.hasOwn(siwcErrors, code)) return new ChatError(status, code, siwcErrors[code], requestId)
 
-  if (status === 401) return new ChatError(status, 'upstream_unauthorized', 'OpenAI 未接受当前 ChatGPT 登录或授权，请检查登录状态。', requestId)
-  if (status === 403) return new ChatError(status, 'upstream_forbidden', 'OpenAI 策略或权限不允许本次请求。', requestId)
+  if (status === 401) return new ChatError(status, 'upstream_unauthorized', upstream === 'Platform' ? 'Platform 未接受当前请求的授权。' : 'OpenAI 未接受当前 ChatGPT 登录或授权，请检查登录状态。', requestId)
+  if (status === 403) return new ChatError(status, 'upstream_forbidden', `${upstream} 策略或权限不允许本次请求。`, requestId)
   if (status === 429) return new ChatError(status, 'upstream_rate_limited', '触发了请求频率限制，请稍后重试。', requestId)
-  if (status === 503) return new ChatError(status, 'upstream_unavailable', 'OpenAI 暂时不可用，请稍后重试。', requestId)
-  return new ChatError(status, 'upstream_error', 'OpenAI 未能完成请求。', requestId)
+  if (status === 503) return new ChatError(status, 'upstream_unavailable', `${upstream} 暂时不可用，请稍后重试。`, requestId)
+  return new ChatError(status, 'upstream_error', `${upstream} 未能完成请求。`, requestId)
 }
 
 async function fetchUpstream(access: SiwcAccess, path: '/models' | '/responses', signal: AbortSignal, payload?: object) {
   const method = payload ? 'POST' : 'GET'
+  const upstream: Upstream = 'connection' in access ? 'Platform' : 'OpenAI'
   let response: Response
   try {
     if ('connection' in access) {
@@ -93,16 +95,16 @@ async function fetchUpstream(access: SiwcAccess, path: '/models' | '/responses',
         : await fetch(url, { ...init, signal: AbortSignal.any([signal, AbortSignal.timeout(localUpstreamTimeoutMs)]) })
     }
   } catch {
-    throw new ChatError(502, 'upstream_unreachable', 'connection' in access ? '无法连接 Platform。' : '无法连接 OpenAI。')
+    throw new ChatError(502, 'upstream_unreachable', `无法连接 ${upstream}。`)
   }
 
   const id = response.headers.get('x-request-id')
   const requestId = id && /^[\w-]{1,128}$/.test(id) ? id : undefined
   if (!response.ok) {
     const failure = await response.json().catch(() => null) as { error?: { code?: unknown } } | null
-    throw upstreamError(response.status, failure?.error?.code, requestId)
+    throw upstreamError(upstream, response.status, failure?.error?.code, requestId)
   }
-  return { response, requestId }
+  return { response, requestId, upstream }
 }
 
 export async function listSiwcModels(access: SiwcAccess | undefined, signal: AbortSignal) {
@@ -129,7 +131,7 @@ export async function listSiwcModels(access: SiwcAccess | undefined, signal: Abo
     : [])
 }
 
-function readUpstreamEvent({ data, event }: EventSourceMessage): ChatEvent | undefined {
+function readUpstreamEvent({ data, event }: EventSourceMessage, upstream: Upstream): ChatEvent | undefined {
   if (data === '[DONE]') return
 
   const chunk = JSON.parse(data) as {
@@ -141,7 +143,7 @@ function readUpstreamEvent({ data, event }: EventSourceMessage): ChatEvent | und
   }
   const type = chunk.type ?? event
   if (chunk.error || type === 'error' || type === 'response.failed')
-    throw upstreamError(502, chunk.error?.code ?? chunk.response?.error?.code ?? chunk.code)
+    throw upstreamError(upstream, 502, chunk.error?.code ?? chunk.response?.error?.code ?? chunk.code)
   if (type === 'response.completed') return { done: true }
   if (type === 'response.incomplete') throw new ChatError(502, 'incomplete_response', '模型未完成回复。')
   if ((type === 'response.output_text.delta' || type === 'response.refusal.delta') && typeof chunk.delta === 'string') return { delta: chunk.delta }
@@ -153,8 +155,8 @@ export async function streamSiwcChat(access: SiwcAccess | undefined, chat: SiwcC
   if (!model) throw new ChatError(403, 'no_models', '此 ChatGPT 账号没有可用模型。')
 
   const input = chat.messages.map(({ role, content }) => ({ role: role === 'system' ? 'developer' : role, content }))
-  const { response, requestId } = await fetchUpstream(access, '/responses', signal, { model, input, store: false, stream: true })
-  if (!response.body) throw new ChatError(502, 'missing_stream', 'OpenAI 未返回回复流。', requestId)
+  const { response, requestId, upstream } = await fetchUpstream(access, '/responses', signal, { model, input, store: false, stream: true })
+  if (!response.body) throw new ChatError(502, 'missing_stream', `${upstream} 未返回回复流。`, requestId)
 
   const reader = response.body.pipeThrough(new TextDecoderStream()).pipeThrough(new EventSourceParserStream({ maxBufferSize: 1024 * 1024 })).getReader()
   const cancel = () => reader.cancel().catch(() => {})
@@ -166,7 +168,7 @@ export async function streamSiwcChat(access: SiwcAccess | undefined, chat: SiwcC
           const { value, done } = await reader.read()
           if (cancelled) return
           if (done) throw new ChatError(502, 'missing_completion', '回复流在确认完成前中断。')
-          const event = readUpstreamEvent(value)
+          const event = readUpstreamEvent(value, upstream)
           if (!event) continue
           controller.enqueue(encodeEvent(event))
           if ('done' in event) {
@@ -177,7 +179,7 @@ export async function streamSiwcChat(access: SiwcAccess | undefined, chat: SiwcC
         }
       } catch(error) {
         if (cancelled) return
-        if (!signal.aborted) controller.enqueue(encodeEvent({ error: error instanceof ChatError ? error.data : { code: 'stream_interrupted', message: 'OpenAI 回复流中断。' } }))
+        if (!signal.aborted) controller.enqueue(encodeEvent({ error: error instanceof ChatError ? error.data : { code: 'stream_interrupted', message: `${upstream} 回复流中断。` } }))
         controller.close()
         void cancel()
       }

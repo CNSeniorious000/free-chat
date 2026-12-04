@@ -21,6 +21,27 @@ export function siwcChatStorageKey(key: string) {
   return scope ? `siwc:chat:${scope}:${key}` : siwcStorageKey(key)
 }
 
+export function saveSiwcModel(model: string) {
+  const key = siwcChatStorageKey('model')
+  if (model) localStorage.setItem(key, model)
+  else localStorage.removeItem(key)
+  document.dispatchEvent(new Event('siwc-model-change'))
+}
+
+export function selectSiwcCatalogModel(models: { id: string }[]) {
+  const saved = localStorage.getItem(siwcChatStorageKey('model'))
+  const model = models.find(entry => entry.id === saved)?.id ?? models[0]?.id ?? ''
+  if (model === (saved ?? '')) return { model }
+
+  try {
+    saveSiwcModel(model)
+    return { model }
+  } catch {
+    // Without a saved model, the server uses the first catalog entry.
+    return { model: saved ? '' : model, problem: '无法保存模型选择。' }
+  }
+}
+
 export function isSiwcOrigin() {
   return typeof window !== 'undefined' && (isHostedSiwc() || (window.location.protocol === 'http:' && window.location.hostname === '127.0.0.1'))
 }

@@ -3,7 +3,7 @@
 
   import { onMount, untrack } from 'svelte'
 
-  import { currentSiwcScope, isHostedSiwc, requireSiwcResponse, siwcChatStorageKey } from '@/utils/siwc'
+  import { currentSiwcScope, isHostedSiwc, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel, siwcChatStorageKey } from '@/utils/siwc'
 
   interface Account {
     id: string;
@@ -15,6 +15,14 @@
     userCode: string;
     interval: number;
     deadline: number;
+  }
+
+  const accountNotices = {
+    'connected': '已连接 ChatGPT。',
+    'denied': '未授权 ChatGPT 订阅用量。',
+    'disconnected': '已断开连接。你也可在 ChatGPT 设置中撤销授权。',
+    'platform-revocation-unconfirmed': '已在本地断开，但 Platform 未确认清理；请稍后从 ChatGPT 设置撤销授权。',
+    'local-revocation-unconfirmed': '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。',
   }
 
   const { show }: { show: boolean } = $props()
@@ -36,16 +44,11 @@
   let copyTimer: ReturnType<typeof setTimeout> | undefined
   let polling: AbortController | undefined
 
-  function chooseModel(value: string) {
-    if (value) localStorage.setItem(siwcChatStorageKey('model'), value)
-    else localStorage.removeItem(siwcChatStorageKey('model'))
-    model = value
-    document.dispatchEvent(new Event('siwc-model-change'))
-  }
-
   const handleModelChange: ChangeEventHandler<HTMLSelectElement> = ({ currentTarget }) => {
+    const value = currentTarget.value
     try {
-      chooseModel(currentTarget.value)
+      saveSiwcModel(value)
+      model = value
       problem = ''
     } catch {
       currentTarget.value = model
@@ -72,8 +75,9 @@
       const result = await catalog.json()
       if (lifetime.signal.aborted) return
       models = result.models
-      const saved = localStorage.getItem(siwcChatStorageKey('model'))
-      chooseModel(models.find(entry => entry.id === saved)?.id ?? models[0]?.id ?? '')
+      const selection = selectSiwcCatalogModel(models)
+      model = selection.model
+      problem = selection.problem ?? ''
       if (!models.length) await refreshAccounts()
     }
   }
@@ -115,11 +119,11 @@
     }
   }
 
-  function reloadWithSettings(noticeText = '') {
-    if (noticeText) sessionStorage.setItem('siwc-reload-notice', noticeText)
+  function reloadWithSettings(result?: keyof typeof accountNotices) {
     const url = new URL(window.location.href)
     url.searchParams.set('provider-settings', '1')
-    url.searchParams.delete('siwc')
+    if (result) url.searchParams.set('siwc', result)
+    else url.searchParams.delete('siwc')
     window.location.replace(url)
   }
 
@@ -147,7 +151,7 @@
       clearDevice()
       if (status === 'connected') {
         busy = true
-        reloadWithSettings('已连接 ChatGPT。')
+        reloadWithSettings('connected')
       } else {
         notice = status === 'expired' ? '设备代码已过期，请重试。' : '未获 ChatGPT 授权。'
       }
@@ -191,11 +195,11 @@
           notice = '已取消登录。'
           await refresh()
         } else {
-          let reloadNotice = ''
+          let reloadNotice: keyof typeof accountNotices | undefined
           if (action === 'logout')
             reloadNotice = hosted
-              ? result.revoked === false ? '已在本地断开，但 Platform 未确认清理；请稍后从 ChatGPT 设置撤销授权。' : '已断开连接。你也可在 ChatGPT 设置中撤销授权。'
-              : result.revoked === false ? '已在本机退出，远端撤销未确认。请在 ChatGPT 设置中断开此应用。' : ''
+              ? result.revoked === false ? 'platform-revocation-unconfirmed' : 'disconnected'
+              : result.revoked === false ? 'local-revocation-unconfirmed' : undefined
           reloadWithSettings(reloadNotice)
         }
       }
@@ -230,15 +234,12 @@
   })
 
   onMount(() => {
-    const reloadNotice = sessionStorage.getItem('siwc-reload-notice')
-    if (reloadNotice) {
-      notice = reloadNotice
-      sessionStorage.removeItem('siwc-reload-notice')
-    }
     const url = new URL(window.location.href)
     const result = url.searchParams.get('siwc')
-    if (!hosted && result) {
-      notice = result === 'connected' ? '已连接 ChatGPT。' : result === 'denied' ? '未授权 ChatGPT 订阅用量。' : 'ChatGPT 登录未完成，请重试。'
+    if (result) {
+      notice = Object.hasOwn(accountNotices, result)
+        ? accountNotices[result as keyof typeof accountNotices]
+        : 'ChatGPT 登录未完成，请重试。'
       url.searchParams.delete('siwc')
       window.history.replaceState(null, '', url)
     }
@@ -289,6 +290,7 @@
     <label class="flex items-center gap-2 text-sm">
       <span class="w-12 shrink-0 text-xs op-55">模型</span>
       <select class="min-w-0 flex-1 rounded-md bg-$c-fg-5 px-2 py-1.5 outline-none transition-colors hover:bg-$c-fg-10 disabled:op-50 focus-visible:ring-(2 $c-fg-70)" value={model} onchange={handleModelChange} disabled={busy}>
+        {#if !model}<option value="" disabled>选择模型</option>{/if}
         {#each models as entry (entry.id)}
           <option value={entry.id}>{entry.name}</option>
         {/each}

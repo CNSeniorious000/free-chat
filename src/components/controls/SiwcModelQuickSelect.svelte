@@ -3,7 +3,7 @@
 
   import { onMount } from 'svelte'
 
-  import { currentSiwcScope, isSiwcEnabled, requireSiwcResponse, siwcChatStorageKey } from '@/utils/siwc'
+  import { currentSiwcScope, isSiwcEnabled, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel, siwcChatStorageKey } from '@/utils/siwc'
 
   interface Model {
     id: string
@@ -16,16 +16,11 @@
   const available = $derived(models.length > 0)
   let catalogRequest: AbortController | undefined
 
-  function saveModel(value: string) {
-    if (value) localStorage.setItem(siwcChatStorageKey('model'), value)
-    else localStorage.removeItem(siwcChatStorageKey('model'))
-    model = value
-    document.dispatchEvent(new Event('siwc-model-change'))
-  }
-
   const handleChange: ChangeEventHandler<HTMLSelectElement> = ({ currentTarget }) => {
+    const value = currentTarget.value
     try {
-      saveModel(currentTarget.value)
+      saveSiwcModel(value)
+      model = value
       problem = ''
     } catch {
       currentTarget.value = model
@@ -48,9 +43,9 @@
       const result = await response.json() as { models?: Model[] }
       if (request.signal.aborted || !Array.isArray(result.models)) return
       models = result.models
-      const saved = localStorage.getItem(siwcChatStorageKey('model'))
-      const selected = models.find(entry => entry.id === saved)?.id ?? models[0]?.id
-      if (selected) saveModel(selected)
+      const selection = selectSiwcCatalogModel(models)
+      model = selection.model
+      problem = selection.problem ?? ''
     } catch {
       if (!request.signal.aborted) {
         models = []
@@ -79,6 +74,7 @@
   <label class="relative max-w-38 min-w-0 items-center gap-1 text-xs hidden sm:flex">
     <span class="sr-only">模型</span>
     <select class="min-w-0 rounded bg-$c-fg-5 px-1.5 py-1 text-xs outline-none focus-visible:ring-(2 $c-fg-70)" value={model} onchange={handleChange}>
+      {#if !model}<option value="" disabled>选择模型</option>{/if}
       {#each models as entry (entry.id)}
         <option value={entry.id}>{entry.name}</option>
       {/each}
