@@ -240,7 +240,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       return
     }
 
-    moderate(input)
+    moderate(input).catch(console.warn)
 
     batch(() => {
       setMessageList([...messageList(), { role: 'user', content: input }])
