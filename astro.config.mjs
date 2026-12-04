@@ -18,10 +18,23 @@ const envAdapter = () => {
   }
 }
 
+const managedAdapter = ['vercel', 'netlify'].includes(process.env.OUTPUT ?? '')
+const hostedPublicOriginValue = process.env.FREE_CHAT_CODEX_PUBLIC_ORIGIN?.trim() ?? ''
+const hostedPublicOrigin = URL.parse(hostedPublicOriginValue)
+const hostedPublicDomains = hostedPublicOrigin?.protocol === 'https:'
+  && hostedPublicOrigin.href === `${hostedPublicOrigin.origin}/`
+  && /^[\w-]+(?:\.[\w-]+)*$/.test(hostedPublicOrigin.hostname)
+  ? [{ hostname: hostedPublicOrigin.hostname, protocol: 'https', port: hostedPublicOrigin.port || '443' }]
+  : []
+
+if (!managedAdapter && hostedPublicOriginValue && !hostedPublicDomains.length)
+  console.warn('Ignoring FREE_CHAT_CODEX_PUBLIC_ORIGIN. Set it to an HTTPS origin with a DNS name or IPv4 address and an optional port.')
+
 // https://astro.build/config
 export default defineConfig({
   security: {
     checkOrigin: false,
+    allowedDomains: managedAdapter ? [] : [{ hostname: '127.0.0.1', protocol: 'http' }, ...hostedPublicDomains],
   },
   env: {
     schema: {
@@ -35,10 +48,12 @@ export default defineConfig({
       HEAD_SCRIPTS: envField.string({ context: 'client', access: 'public', optional: true }),
       UNDICI_UA: envField.string({ context: 'server', access: 'secret', optional: true }),
       OPENAI_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      FREE_CHAT_CODEX_PLATFORM_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      FREE_CHAT_CODEX_APP_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUGGEST_MODEL: envField.string({ context: 'client', access: 'public', default: 'Qwen/Qwen2.5-7B-Instruct' }),
       TITLE_GEN_MODEL: envField.string({ context: 'server', access: 'secret', optional: true }),
       TITLE_GEN_JSON_MODE: envField.boolean({ context: 'server', access: 'secret', default: true }),
-      OPENAI_API_MODEL: envField.string({ context: 'server', access: 'secret' }),
+      OPENAI_API_MODEL: envField.string({ context: 'server', access: 'secret', default: 'gpt-4o-mini' }),
       OPENAI_BASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       OPENAI_API_BASE_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.openai.com' }),
       TRANSCRIPT_TARGET_LANG: envField.string({ context: 'server', access: 'secret', default: 'zh' }),

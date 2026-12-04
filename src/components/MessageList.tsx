@@ -1,4 +1,4 @@
-import { Index } from 'solid-js'
+import { For } from 'solid-js'
 
 import { useChat } from '@/context/ChatContext'
 
@@ -10,16 +10,16 @@ export default () => {
 
   return (
     <>
-      <Index each={messageList()}>
+      <For each={messageList()}>
         {(message, index) => (
           <MessageItem
-            role={message().role}
-            message={message().content}
-            showRetry={() => (!streaming() && !currentError() && !currentAssistantMessage() && index === messageList().length - 1)}
+            role={message.role}
+            message={message.content}
+            showRetry={() => (!streaming() && !currentError() && !currentAssistantMessage() && index() === messageList().length - 1)}
             onRetry={retryLastFetch}
           />
         )}
-      </Index>
+      </For>
       {currentAssistantMessage() && (
         <MessageItem
           role="assistant"

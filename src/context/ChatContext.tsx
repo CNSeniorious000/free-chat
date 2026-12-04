@@ -11,18 +11,25 @@ import type { LocalStorageSetEvent } from '@/utils/events'
 
 import { encoder } from '@/components/TokenCounter'
 import { createSmoothStreaming } from '@/hooks/createSmoothStreaming'
+import { MAX_SIWC_MESSAGES } from '@/types'
 import { getStoredApiKey } from '@/utils/auth'
 import { promplateBaseUrl as baseUrl } from '@/utils/constants'
 import { splitReasoningPart } from '@/utils/deepseek'
 import { MessagesEvent } from '@/utils/events'
 import { createMarkdownIt } from '@/utils/markdown'
 import { fetchModeration, fetchTranslation, iterateSuggestion, iterateTitle } from '@/utils/misc'
-import { audioChunks, getAudioBlob, startRecording, stopRecording } from '@/utils/record'
+import { startRecording } from '@/utils/record'
+import { isSiwcEnabled, iterateSiwcChat, SiwcChatError, siwcChatStorageKey } from '@/utils/siwc'
 import { countTokens, tokenCountCache } from '@/utils/tiktoken'
 import { trackEvent } from '@/utils/track'
 
 export const minMessages = PUBLIC_MIN_MESSAGES
 export const maxTokens = PUBLIC_MAX_TOKENS
+
+interface VoiceCapture {
+  controller: AbortController
+  finish?: Awaited<ReturnType<typeof startRecording>>
+}
 
 interface ChatContextType {
   // Refs
@@ -68,6 +75,9 @@ interface ChatContextType {
 const ChatContext = createContext<ChatContextType>()
 
 export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => {
+  const [siwc, setSiwc] = createSignal(isSiwcEnabled())
+  const chatStorageKey = (key: string) => siwc() ? siwcChatStorageKey(key) : key
+  let providerVersion = 0
   const [inputRef, setInputRef] = createSignal<HTMLTextAreaElement | undefined>(undefined)
   const isFieldSizingSupported = false
 
@@ -92,6 +102,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   const [isStick, _setStick] = createSignal(false)
   const [mounted, setMounted] = createSignal(false)
   const [recording, setRecording] = createSignal<'recording' | 'processing' | false>(false)
+  let voiceCapture: VoiceCapture | undefined
   const [suggestions, setSuggestions] = createSignal<string[]>([])
   const [suggestionFeatureOn, setSuggestionFeature] = createSignal(true)
   const [inview, setInview] = createSignal(true)
@@ -105,12 +116,12 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   createEffect(() => currentError() && trackEvent('error', { code: currentError()!.code }))
 
   const setCurrentSystemRoleSettings = (systemRole: string) => {
-    _setCurrentSystemRoleSettings(systemRole) ? localStorage.setItem('systemRoleSettings', systemRole) : localStorage.removeItem('systemRoleSettings')
+    _setCurrentSystemRoleSettings(systemRole) ? localStorage.setItem(chatStorageKey('systemRoleSettings'), systemRole) : localStorage.removeItem(chatStorageKey('systemRoleSettings'))
     return systemRole
   }
 
   const syncMessageList = () => {
-    localStorage.setItem('messageList', JSON.stringify(_messageList()))
+    localStorage.setItem(chatStorageKey('messageList'), JSON.stringify(_messageList()))
   }
 
   const setStick = (stick: boolean) => {
@@ -134,14 +145,17 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }))
 
   const updateSuggestions = async() => {
-    if (messageList().length === 0 || !suggestionFeatureOn()) return
+    if (siwc() || messageList().length === 0 || !suggestionFeatureOn()) return
+    const version = providerVersion
     setSuggestions([])
-    for await (const suggestions of iterateSuggestion([...messagesWithoutReasoning()]))
+    for await (const suggestions of iterateSuggestion([...messagesWithoutReasoning()])) {
+      if (version !== providerVersion) return
       setSuggestions(suggestions)
+    }
   }
 
   createEffect(() => {
-    if (messageList().at(-1)?.role === 'assistant') updateSuggestions()
+    if (messageList().at(-1)?.role === 'assistant') updateSuggestions().catch(console.warn)
     else if (messageList().length === 0) setSuggestions([])
   })
 
@@ -154,7 +168,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     titleRef && (titleRef.innerHTML = title ? md(title!) : 'Endless Chat')
     const subTitleRef: HTMLSpanElement | null = document.querySelector('span.gpt-subtitle')
     subTitleRef?.classList.toggle('hidden', !!title)
-    title ? localStorage.setItem('title', title) : localStorage.removeItem('title')
+    title ? localStorage.setItem(chatStorageKey('title'), title) : localStorage.removeItem(chatStorageKey('title'))
   }
 
   createEffect(() => {
@@ -166,7 +180,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   let hasBeenInformed = 0
 
   const moderate = async(input: string) => {
-    if (!input.length) return
+    if (siwc() || !input.length) return
     if (!moderationInterval) return
     const flags = moderationCache[input] ?? (await fetchModeration(input)).flags
     moderationCache[input] = flags
@@ -186,14 +200,17 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   createEffect(() => throttledModerate(currentAssistantMessage()))
 
   const updatePageTitle = async(input: string) => {
-    for await (const title of iterateTitle(input))
+    const version = providerVersion
+    for await (const title of iterateTitle(input)) {
+      if (version !== providerVersion) return
       setTitle(title)
+    }
   }
 
   const firstMessage = createMemo(() => messageList()[0]?.content)
 
   createEffect(() => {
-    if (firstMessage() && untrack(() => !title())) {
+    if (!siwc() && firstMessage() && untrack(() => !title())) {
       updatePageTitle(firstMessage()).catch(console.warn)
     }
   })
@@ -203,22 +220,30 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }
 
   const handleSubmit = async() => {
+    if (recording() === 'processing') return
     !inputValue() && trackEvent(`${recording() ? 'end' : 'start'}-record`)
 
-    if (recording()) {
-      stopRecording()
+    if (voiceCapture?.finish) {
+      const { controller, finish } = voiceCapture
+      const { signal } = controller
       setRecording('processing')
-      const blob = await getAudioBlob()
-      audioChunks.length = 0
-
-      const res = await fetch('/api/transcript', { body: blob, method: 'POST', headers: { 'Content-Type': 'audio/webm' } })
-      const text = await res.text()
-
-      setRecording(false)
-
-      if (!res.ok) {
-        errorHelper(`Error processing audio: ${res.statusText}`)
-      } else if (text) {
+      let text: string
+      try {
+        const blob = await finish()
+        signal.throwIfAborted()
+        const res = await fetch('/api/transcript', { body: blob, method: 'POST', headers: { 'Content-Type': 'audio/webm' }, signal })
+        if (!res.ok) throw new Error(`Error processing audio: ${res.statusText}`)
+        text = await res.text()
+      } catch(error) {
+        if (!signal.aborted) errorHelper(error instanceof Error ? error.message : error)
+        return
+      } finally {
+        if (!signal.aborted) {
+          voiceCapture = undefined
+          setRecording(false)
+        }
+      }
+      if (!signal.aborted && text) {
         setInputValue(text)
         handleSubmit()
       }
@@ -231,11 +256,17 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     const input = inputValue()
 
     if (!input) {
+      if (voiceCapture) return
+      const capture: VoiceCapture = { controller: new AbortController() }
+      voiceCapture = capture
       try {
-        await startRecording()
-        setRecording('recording')
+        capture.finish = await startRecording(capture.controller.signal)
+        if (!capture.controller.signal.aborted) setRecording('recording')
       } catch(e) {
-        errorHelper(e)
+        if (!capture.controller.signal.aborted) {
+          voiceCapture = undefined
+          errorHelper(e)
+        }
       }
       return
     }
@@ -260,14 +291,15 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }
 
   const requestWithLatestMessage = async() => {
+    const usingSiwc = siwc()
+    const version = providerVersion
     setStreaming(true)
     startStreaming()
     setCurrentError(null)
+    let interrupted = false
     try {
       const controller = new AbortController()
       setController(controller)
-      const requestMessageList = [...messagesWithoutReasoning()]
-
       let limit = maxTokens
 
       const systemMsg = currentSystemRoleSettings()
@@ -277,12 +309,29 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
           } as ChatMessage
         : null
 
+      const messages = messagesWithoutReasoning()
+      const requestMessageList = usingSiwc ? messages.slice(-(MAX_SIWC_MESSAGES - Number(Boolean(systemMsg)))) : [...messages]
+
       systemMsg && (limit -= countTokens(encoder()!, [systemMsg])!.total)
 
       while (requestMessageList.length > minMessages && countTokens(encoder()!, requestMessageList)!.total > limit)
         requestMessageList.shift()
 
+      if (usingSiwc) {
+        while (requestMessageList[0]?.role === 'assistant') requestMessageList.shift()
+      }
       systemMsg && requestMessageList.unshift(systemMsg)
+
+      if (usingSiwc) {
+        let hasText = false
+        for await (const delta of iterateSiwcChat(requestMessageList, controller.signal)) {
+          if (version !== providerVersion) return
+          appendStreaming(delta)
+          hasText ||= Boolean(delta.trim())
+        }
+        if (!hasText) throw new SiwcChatError('empty_response', '模型未返回内容。')
+        return
+      }
 
       const headers: Record<string, any> = { 'content-type': 'application/json' }
       const apiKey = getStoredApiKey()
@@ -297,8 +346,10 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
         signal: controller.signal,
         headers,
       })
+      if (version !== providerVersion) return
       if (!res.ok) {
         const message = await res.text()
+        if (version !== providerVersion) return
         console.error(message)
         setCurrentError({ code: `${res.status} ${res.statusText}`, message })
         throw new Error('Request failed')
@@ -319,28 +370,38 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
 
       while (true) {
         const { value, done } = await reader.read()
+        if (version !== providerVersion) return
         const delta = decoder.decode(value, { stream: !done })
         if (delta) appendStreaming(delta)
         if (done) break
       }
     } catch(e) {
+      if (version !== providerVersion) return
+      interrupted = true
       console.error(e)
       setStreaming(false)
       if ((e instanceof Error && e.name === 'AbortError'))
         return
+      if (usingSiwc) {
+        setController(null)
+        const { code, message } = e instanceof SiwcChatError ? e : { code: 'request_failed', message: 'ChatGPT 请求失败，请重试。' }
+        setCurrentError({ code: `siwc:${code}`, message })
+        return
+      }
       setCurrentError({ code: e instanceof Error ? e.name : 'FETCH_ERROR', message: e instanceof Error ? e.message : String(e) })
     } finally {
-      finishStreaming()
+      if (version === providerVersion) finishStreaming(interrupted)
     }
   }
 
   const archiveCurrentMessage = (content: string) => {
+    const hasText = Boolean(content.trim())
     batch(() => {
-      setMessageList([...messageList(), { role: 'assistant', content }])
+      if (hasText) setMessageList([...messageList(), { role: 'assistant', content }])
       setStreaming(false)
       setController(null)
     })
-    syncMessageList()
+    if (hasText) syncMessageList()
   }
 
   const clear = () => {
@@ -406,6 +467,43 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     }
   }
 
+  function loadChatState() {
+    try {
+      const storedMessages = localStorage.getItem(chatStorageKey('messageList'))
+      const parsedMessages = storedMessages ? JSON.parse(storedMessages) : []
+      setMessageList(Array.isArray(parsedMessages) ? parsedMessages : [])
+      _setCurrentSystemRoleSettings(localStorage.getItem(chatStorageKey('systemRoleSettings')) ?? '')
+      setTitle(localStorage.getItem(chatStorageKey('title')) || undefined)
+    } catch(error) {
+      console.error(error)
+      setMessageList([])
+      _setCurrentSystemRoleSettings('')
+      setTitle(undefined)
+    }
+  }
+
+  function switchProvider() {
+    const next = isSiwcEnabled()
+    if (next === siwc()) return
+    controller()?.abort()
+    voiceCapture?.controller.abort()
+    voiceCapture = undefined
+    if (streaming()) finishStreaming(true)
+    providerVersion++
+    throttledModerate.clear()
+    batch(() => {
+      setSiwc(next)
+      setStreaming(false)
+      setController(null)
+      setCurrentError(null)
+      setInputValue('')
+      setSystemRoleEditing(false)
+      setSuggestions([])
+      setRecording(false)
+      loadChatState()
+    })
+  }
+
   const value: ChatContextType = {
     inputRef,
     setInputRef,
@@ -441,24 +539,10 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
   }
 
   onMount(() => {
-    try {
-      if (localStorage.getItem('messageList')) {
-        const messageListFromStorage = JSON.parse(localStorage.getItem('messageList')!)
-        if (messageListFromStorage.length) {
-          setMessageList(messageListFromStorage)
-          if (localStorage.getItem('title'))
-            setTitle(localStorage.getItem('title')!)
-        }
-      }
+    loadChatState()
 
-      if (localStorage.getItem('stickToBottom') === 'stick')
-        setStick(true)
-
-      if (localStorage.getItem('systemRoleSettings'))
-        setCurrentSystemRoleSettings(localStorage.getItem('systemRoleSettings') ?? '')
-    } catch(err) {
-      console.error(err)
-    }
+    if (localStorage.getItem('stickToBottom') === 'stick')
+      setStick(true)
 
     setMounted(true)
 
@@ -485,6 +569,12 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       if (key === 'pattern') {
         setBackgroundPattern(value === 'classic' ? 'classic' : 'endless')
       }
+    })
+    makeEventListener(document, 'siwc-provider-change', switchProvider)
+    makeEventListener(window, 'pagehide', () => {
+      if (!siwc() || !streaming()) return
+      controller()?.abort()
+      finishStreaming(true)
     })
   })
 

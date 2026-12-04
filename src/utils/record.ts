@@ -1,31 +1,39 @@
-export const audioChunks: BlobPart[] = []
-let mediaRecorder: MediaRecorder
-
-export async function startRecording() {
+export async function startRecording(signal: AbortSignal) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-  mediaRecorder = new MediaRecorder(stream)
-  mediaRecorder.start()
-
-  mediaRecorder.addEventListener('dataavailable', (event) => {
-    audioChunks.push(event.data)
-  })
-
-  mediaRecorder.addEventListener('stop', () => {
-    stream.getTracks().forEach(track => track.stop())
-  })
-}
-
-export function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop()
-}
-
-export const getAudioBlob: () => Promise<Blob> = async() => {
-  return new Promise((resolve, reject) => {
-    mediaRecorder.addEventListener('stop', () => {
-      resolve(new Blob(audioChunks, { type: 'audio/webm' }))
+  const releaseTracks = () => stream.getTracks().forEach(track => track.stop())
+  try {
+    signal.throwIfAborted()
+    const recorder = new MediaRecorder(stream)
+    const chunks: BlobPart[] = []
+    const stop = () => {
+      if (recorder.state !== 'inactive') recorder.stop()
+    }
+    const cancel = () => {
+      stop()
+      releaseTracks()
+    }
+    const result = new Promise<Blob | Error>((resolve) => {
+      recorder.addEventListener('dataavailable', event => chunks.push(event.data))
+      recorder.addEventListener('error', () => resolve(new Error('Audio recording failed')))
+      recorder.addEventListener('stop', () => {
+        signal.removeEventListener('abort', cancel)
+        releaseTracks()
+        resolve(new Blob(chunks, { type: 'audio/webm' }))
+      }, { once: true })
     })
-    mediaRecorder.addEventListener('error', (error) => {
-      reject(error)
-    })
-  })
+
+    recorder.start()
+    signal.addEventListener('abort', cancel, { once: true })
+    return async() => {
+      signal.throwIfAborted()
+      stop()
+      const blob = await result
+      signal.throwIfAborted()
+      if (blob instanceof Error) throw blob
+      return blob
+    }
+  } catch(error) {
+    releaseTracks()
+    throw error
+  }
 }

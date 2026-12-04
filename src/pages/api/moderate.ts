@@ -2,16 +2,18 @@ import type { APIRoute } from 'astro'
 
 import { OPENAI_API_BASE_URL } from 'astro:env/server'
 
-const baseUrl = OPENAI_API_BASE_URL.trim().replace(/\/$/, '')
+import { getForwardedHeaders } from '@/utils/header'
 
-const FORWARD_HEADERS = ['origin', 'referer', 'cookie', 'user-agent', 'via']
+const baseUrl = OPENAI_API_BASE_URL.trim().replace(/\/$/, '')
 
 export const POST: APIRoute = async({ request }) => {
   const input = await request.text()
 
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Authorization': request.headers.get('Authorization') ?? '' }
-
-  if (baseUrl) request.headers.forEach((val, key) => (FORWARD_HEADERS.includes(key) || key.startsWith('sec-') || key.startsWith('x-')) && (headers[key] = val))
+  const headers = {
+    ...(baseUrl ? getForwardedHeaders(request) : {}),
+    'Content-Type': 'application/json',
+    'Authorization': request.headers.get('Authorization') ?? '',
+  }
 
   const body = JSON.stringify({ model: 'text-moderation-latest', input })
 
