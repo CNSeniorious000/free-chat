@@ -3,7 +3,7 @@
 
   import { onMount, untrack } from 'svelte'
 
-  import { currentSiwcScope, isHostedSiwc, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel, siwcChatStorageKey } from '@/utils/siwc'
+  import { currentSiwcModel, currentSiwcScope, isHostedSiwc, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel } from '@/utils/siwc'
 
   interface Account {
     id: string;
@@ -244,8 +244,8 @@
       window.history.replaceState(null, '', url)
     }
     const syncModel = () => {
-      const saved = localStorage.getItem(siwcChatStorageKey('model'))
-      if (saved && models.some(entry => entry.id === saved)) model = saved
+      const selected = currentSiwcModel()
+      if (models.some(entry => entry.id === selected)) model = selected
     }
     document.addEventListener('siwc-model-change', syncModel)
     return () => {

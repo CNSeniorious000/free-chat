@@ -3,7 +3,7 @@
 
   import { onMount } from 'svelte'
 
-  import { currentSiwcScope, isSiwcEnabled, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel, siwcChatStorageKey } from '@/utils/siwc'
+  import { currentSiwcModel, currentSiwcScope, isSiwcEnabled, requireSiwcResponse, saveSiwcModel, selectSiwcCatalogModel } from '@/utils/siwc'
 
   interface Model {
     id: string
@@ -57,8 +57,8 @@
     void refresh()
     const refreshProvider = () => void refresh()
     const syncModel = () => {
-      const saved = localStorage.getItem(siwcChatStorageKey('model'))
-      if (saved && models.some(entry => entry.id === saved)) model = saved
+      const selected = currentSiwcModel()
+      if (models.some(entry => entry.id === selected)) model = selected
     }
     document.addEventListener('siwc-provider-change', refreshProvider)
     document.addEventListener('siwc-model-change', syncModel)

@@ -2,6 +2,8 @@ import { EventSourceParserStream } from 'eventsource-parser/stream'
 
 import type { ChatMessage, ErrorMessage } from '@/types'
 
+let catalogFallback: { key: string, saved: string | null, model: string } | undefined
+
 export function isHostedSiwc() {
   return typeof document !== 'undefined' && document.documentElement.hasAttribute('data-hosted-codex')
 }
@@ -21,24 +23,41 @@ export function siwcChatStorageKey(key: string) {
   return scope ? `siwc:chat:${scope}:${key}` : siwcStorageKey(key)
 }
 
+export function currentSiwcModel() {
+  const key = siwcChatStorageKey('model')
+  const saved = localStorage.getItem(key)
+  return catalogFallback?.key === key && catalogFallback.saved === saved ? catalogFallback.model : saved ?? ''
+}
+
 export function saveSiwcModel(model: string) {
   const key = siwcChatStorageKey('model')
   if (model) localStorage.setItem(key, model)
   else localStorage.removeItem(key)
+  catalogFallback = undefined
   document.dispatchEvent(new Event('siwc-model-change'))
 }
 
 export function selectSiwcCatalogModel(models: { id: string }[]) {
-  const saved = localStorage.getItem(siwcChatStorageKey('model'))
-  const model = models.find(entry => entry.id === saved)?.id ?? models[0]?.id ?? ''
-  if (model === (saved ?? '')) return { model }
+  if (!models.length) return { model: '' }
+
+  const key = siwcChatStorageKey('model')
+  const saved = localStorage.getItem(key)
+  const model = models.find(entry => entry.id === saved)?.id ?? models[0].id
+  if (model === saved) {
+    if (catalogFallback?.key === key) {
+      catalogFallback = undefined
+      document.dispatchEvent(new Event('siwc-model-change'))
+    }
+    return { model }
+  }
 
   try {
     saveSiwcModel(model)
     return { model }
   } catch {
-    // Without a saved model, the server uses the first catalog entry.
-    return { model: saved ? '' : model, problem: '无法保存模型选择。' }
+    catalogFallback = { key, saved, model }
+    document.dispatchEvent(new Event('siwc-model-change'))
+    return { model, problem: '无法保存模型选择。' }
   }
 }
 
@@ -71,7 +90,7 @@ export async function* iterateSiwcChat(messages: ChatMessage[], signal: AbortSig
   const response = await requireSiwcResponse(await fetch('/api/siwc/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ messages, model: localStorage.getItem(siwcChatStorageKey('model')) || undefined, accountScope: currentSiwcScope() ?? 'none' }),
+    body: JSON.stringify({ messages, model: currentSiwcModel() || undefined, accountScope: currentSiwcScope() ?? 'none' }),
     signal,
   }))
   if (!response.body) throw new SiwcChatError('empty_stream', '模型未返回内容。')
