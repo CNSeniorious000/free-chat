@@ -571,6 +571,11 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       }
     })
     makeEventListener(document, 'siwc-provider-change', switchProvider)
+    makeEventListener(window, 'pagehide', () => {
+      if (!siwc() || !streaming()) return
+      controller()?.abort()
+      finishStreaming(true)
+    })
   })
 
   return (

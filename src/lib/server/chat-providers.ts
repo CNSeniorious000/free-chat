@@ -16,6 +16,7 @@ type ChatEvent = { delta: string } | { done: true } | { error: ErrorMessage }
 export type SiwcAccess = { token: string } | { connection: string }
 
 const siwcBaseUrl = 'https://api.openai.com/v1'
+const localUpstreamTimeoutMs = 30_000
 const streamHeaders = { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }
 const encoder = new TextEncoder()
 const encodeEvent = (event: ChatEvent) => encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
@@ -53,12 +54,12 @@ export class ChatError extends Error {
   }
 }
 
-async function fetchWithHeadersTimeout(input: string, init: RequestInit, signal: AbortSignal, timeoutMs = 30_000) {
+async function fetchWithHeadersTimeout(input: string, init: RequestInit, signal: AbortSignal) {
   const controller = new AbortController()
   const abort = () => controller.abort(signal.reason)
   if (signal.aborted) abort()
   else signal.addEventListener('abort', abort, { once: true })
-  const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), timeoutMs)
+  const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), localUpstreamTimeoutMs)
   try {
     return await fetch(input, { ...init, signal: controller.signal })
   } finally {
@@ -85,7 +86,11 @@ async function fetchUpstream(access: SiwcAccess, path: '/models' | '/responses',
     } else {
       const headers = new Headers({ Accept: payload ? 'text/event-stream' : 'application/json', Authorization: `Bearer ${access.token}` })
       if (payload) headers.set('Content-Type', 'application/json')
-      response = await fetchWithHeadersTimeout(`${siwcBaseUrl}${path}`, { method, body: payload ? JSON.stringify(payload) : undefined, headers, redirect: 'error' }, signal)
+      const url = `${siwcBaseUrl}${path}`
+      const init: RequestInit = { method, body: payload ? JSON.stringify(payload) : undefined, headers, redirect: 'error' }
+      response = payload
+        ? await fetchWithHeadersTimeout(url, init, signal)
+        : await fetch(url, { ...init, signal: AbortSignal.any([signal, AbortSignal.timeout(localUpstreamTimeoutMs)]) })
     }
   } catch {
     throw new ChatError(502, 'upstream_unreachable', 'connection' in access ? '无法连接 Platform。' : '无法连接 OpenAI。')
