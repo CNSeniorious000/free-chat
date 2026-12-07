@@ -25,7 +25,7 @@ export default defineConfig({
   },
   env: {
     schema: {
-      PUBLIC_DEFAULT_MODEL: envField.string({ context: 'client', access: 'public', default: 'gpt-4o-mini' }),
+      PUBLIC_DEFAULT_MODEL: envField.string({ context: 'client', access: 'public', default: 'deepseek-flash' }),
       PUBLIC_MIN_MESSAGES: envField.number({ context: 'client', access: 'public', default: 3 }),
       PUBLIC_MAX_TOKENS: envField.number({ context: 'client', access: 'public', default: 3000 }),
       PUBLIC_MODERATION_INTERVAL: envField.number({ context: 'client', access: 'public', default: 2000 }),
@@ -35,10 +35,10 @@ export default defineConfig({
       HEAD_SCRIPTS: envField.string({ context: 'client', access: 'public', optional: true }),
       UNDICI_UA: envField.string({ context: 'server', access: 'secret', optional: true }),
       OPENAI_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      SUGGEST_MODEL: envField.string({ context: 'client', access: 'public', default: 'Qwen/Qwen2.5-7B-Instruct' }),
+      SUGGEST_MODEL: envField.string({ context: 'client', access: 'public', default: 'deepseek-flash' }),
       TITLE_GEN_MODEL: envField.string({ context: 'server', access: 'secret', optional: true }),
       TITLE_GEN_JSON_MODE: envField.boolean({ context: 'server', access: 'secret', default: true }),
-      OPENAI_API_MODEL: envField.string({ context: 'server', access: 'secret' }),
+      OPENAI_API_MODEL: envField.string({ context: 'server', access: 'secret', default: 'deepseek-flash' }),
       OPENAI_BASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       OPENAI_API_BASE_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.openai.com' }),
       TRANSCRIPT_TARGET_LANG: envField.string({ context: 'server', access: 'secret', default: 'zh' }),
