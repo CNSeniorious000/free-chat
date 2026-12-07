@@ -64,10 +64,10 @@
     <FlipText text={status}>
       <span class="flex flex-row items-center gap-0.7">
         欢迎试用小米的开源模型
-        <a href="https://mimo.xiaomi.com/mimo-v2-5-pro" target="_blank" class="fcc gap-0.5">
+        <a href="https://mimo.xiaomi.com/mimo-v2-6" target="_blank" class="fcc gap-0.5">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           {@html xiaomimimo}
-          <span class="ml-0.15em">V2.5 Pro</span>
+          <span class="ml-0.15em">V2.6 Pro</span>
         </a>
       </span>
     </FlipText>
