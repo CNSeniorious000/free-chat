@@ -192,7 +192,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     toast.error(await fetchTranslation(`detect ${flags.join(', ')} which violates our policy`), { position: 'top-center' })
   }
 
-  const throttledModerate = throttle((input: string) => { moderate(input) }, moderationInterval)
+  const throttledModerate = throttle((input: string) => { moderate(input).catch(console.warn) }, moderationInterval)
 
   createEffect(() => throttledModerate(currentSystemRoleSettings()))
   createEffect(() => throttledModerate(inputValue()))
@@ -253,7 +253,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       return
     }
 
-    moderate(input)
+    moderate(input).catch(console.warn)
 
     batch(() => {
       setMessageList([...messageList(), { role: 'user', content: input }])
