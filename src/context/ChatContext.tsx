@@ -165,11 +165,24 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
 
   let hasBeenInformed = 0
 
+  const pendingModeration = new Set<string>()
+
   const moderate = async(input: string) => {
     if (!input.length) return
     if (!moderationInterval) return
-    const flags = moderationCache[input] ?? (await fetchModeration(input)).flags
-    moderationCache[input] = flags
+    if (pendingModeration.has(input)) return
+
+    let flags = moderationCache[input]
+    if (flags == null) {
+      pendingModeration.add(input)
+      try {
+        flags = (await fetchModeration(input)).flags
+        moderationCache[input] = flags
+      } finally {
+        pendingModeration.delete(input)
+      }
+    }
+
     if (!flags.length) return
     toast.error(`${flags.join(', ')} detected!`, { position: 'top-center' })
     if (hasBeenInformed++ <= 2) {
