@@ -7,6 +7,7 @@
   </button>
 </div>
 <script>
+import { lenis } from '../utils/lenis'
 import { trackEvent } from '../utils/track'
 
 const backtop_btn = document.getElementById('backtop_btn') as HTMLElement
@@ -36,10 +37,12 @@ observer.observe(document.querySelector('astro-island[data-solid-render-id] > ma
 
 backbottom_btn.onclick = () => {
   const scrollHeight = document.documentElement.scrollHeight
+  lenis.reset()
   window.scrollTo({ top: scrollHeight, behavior: 'smooth' })
   trackEvent('backbottom')
 }
 backtop_btn.onclick = () => {
+  lenis.reset()
   window.scrollTo({ top: 0, behavior: 'smooth' })
   trackEvent('backtop')
 }
