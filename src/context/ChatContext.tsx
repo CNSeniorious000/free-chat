@@ -161,15 +161,28 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     mounted() && setPageTitle(title())
   })
 
-  const moderationCache: Record<string, string[]> = {}
+  const moderationCache: Record<string, string[]> = Object.create(null)
 
   let hasBeenInformed = 0
+
+  const pendingModeration = new Set<string>()
 
   const moderate = async(input: string) => {
     if (!input.length) return
     if (!moderationInterval) return
-    const flags = moderationCache[input] ?? (await fetchModeration(input)).flags
-    moderationCache[input] = flags
+    if (pendingModeration.has(input)) return
+
+    let flags = moderationCache[input]
+    if (flags == null) {
+      pendingModeration.add(input)
+      try {
+        flags = (await fetchModeration(input)).flags
+        moderationCache[input] = flags
+      } finally {
+        pendingModeration.delete(input)
+      }
+    }
+
     if (!flags.length) return
     toast.error(`${flags.join(', ')} detected!`, { position: 'top-center' })
     if (hasBeenInformed++ <= 2) {
@@ -179,7 +192,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
     toast.error(await fetchTranslation(`detect ${flags.join(', ')} which violates our policy`), { position: 'top-center' })
   }
 
-  const throttledModerate = throttle((input: string) => { moderate(input) }, moderationInterval)
+  const throttledModerate = throttle((input: string) => { moderate(input).catch(console.warn) }, moderationInterval)
 
   createEffect(() => throttledModerate(currentSystemRoleSettings()))
   createEffect(() => throttledModerate(inputValue()))
@@ -217,7 +230,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       setRecording(false)
 
       if (!res.ok) {
-        errorHelper(`Error processing audio: ${res.statusText}`)
+        errorHelper(`Error processing audio: ${res.statusText || res.status}`)
       } else if (text) {
         setInputValue(text)
         handleSubmit()
@@ -240,7 +253,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       return
     }
 
-    moderate(input)
+    moderate(input).catch(console.warn)
 
     batch(() => {
       setMessageList([...messageList(), { role: 'user', content: input }])

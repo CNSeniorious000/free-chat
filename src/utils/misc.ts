@@ -110,9 +110,15 @@ class API {
 
   @retry(3)
   async fetchModeration(input: string) {
-    const res = await fetch('/api/moderate', { method: 'POST', body: input })
-    if (!res.ok) throw new Error(await res.text())
-    return await res.json() as { flags: string[], category_scores: Record<string, number> }
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 30_000)
+    try {
+      const res = await fetch('/api/moderate', { method: 'POST', body: input, signal: controller.signal })
+      if (!res.ok) throw new Error(await res.text())
+      return await res.json() as { flags: string[], category_scores: Record<string, number> }
+    } finally {
+      clearTimeout(timeout)
+    }
   }
 }
 
