@@ -230,7 +230,7 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       setRecording(false)
 
       if (!res.ok) {
-        errorHelper(`Error processing audio: ${res.statusText}`)
+        errorHelper(`Error processing audio: ${res.statusText || res.status}`)
       } else if (text) {
         setInputValue(text)
         handleSubmit()

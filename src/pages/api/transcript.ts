@@ -18,7 +18,13 @@ export const POST: APIRoute = async(context) => {
   formData.append('prompt', TRANSCRIPT_PROMPT ?? prompt)
   formData.append('file', await context.request.blob(), 'file.webm')
 
-  const text = await fetch(`${baseUrl}/v1/audio/transcriptions`, { method: 'POST', headers, body: formData }).then(res => res.text())
+  const response = await fetch(`${baseUrl}/v1/audio/transcriptions`, { method: 'POST', headers, body: formData })
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {})
+    return new Response(null, { status: response.status, statusText: response.statusText })
+  }
+
+  const text = await response.text()
 
   console.error({ text })
 
