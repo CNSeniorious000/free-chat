@@ -10,19 +10,19 @@ importers:
     dependencies:
       '@astrojs/netlify':
         specifier: ~8.2.14
-        version: 8.2.14(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(jiti@2.7.0)(rollup@4.70.0)(supports-color@7.2.0)(terser@5.51.4)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))(yaml@2.9.1)
+        version: 8.2.14(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(jiti@2.7.0)(rollup@4.70.0)(supports-color@7.2.0)(terser@5.51.4)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))(yaml@2.9.1)
       '@astrojs/node':
         specifier: ~11.1.15
-        version: 11.1.15(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(supports-color@7.2.0)
+        version: 11.1.15(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(supports-color@7.2.0)
       '@astrojs/solid-js':
         specifier: ~7.1.6
         version: 7.1.6(esbuild@0.28.1)(jiti@2.7.0)(solid-js@1.9.20)(supports-color@7.2.0)(terser@5.51.4)(yaml@2.9.1)
       '@astrojs/svelte':
         specifier: ~9.1.6
-        version: 9.1.6(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.1)
+        version: 9.1.6(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.1)
       '@astrojs/vercel':
-        specifier: ~11.0.22
-        version: 11.0.22(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(rollup@4.70.0)(supports-color@7.2.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        specifier: ~12.0.0
+        version: 12.0.0(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(rollup@4.70.0)(supports-color@7.2.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@joplin/turndown-plugin-gfm':
         specifier: ^1.0.71
         version: 1.0.71
@@ -46,7 +46,7 @@ importers:
         version: 0.5.1
       astro:
         specifier: ~7.4.14
-        version: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       eslint:
         specifier: ~10.16.0
         version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -119,7 +119,7 @@ importers:
         version: 2.2.566
       '@julr/unocss-preset-heropatterns':
         specifier: ~2.0.0
-        version: 2.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+        version: 2.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@lobehub/icons-static-svg':
         specifier: ^1.107.0
         version: 1.107.0
@@ -140,7 +140,7 @@ importers:
         version: 8.75.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       '@unocss/astro':
         specifier: ~66.13.1
-        version: 66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@unocss/core':
         specifier: ~66.13.1
         version: 66.13.1
@@ -155,7 +155,7 @@ importers:
         version: 66.13.1
       '@vite-pwa/astro':
         specifier: ~2.0.5
-        version: 2.0.5(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.5(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       bits-ui:
         specifier: ~2.23.0
         version: 2.23.0(@internationalized/date@3.12.4)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -179,10 +179,10 @@ importers:
         version: 6.0.3
       unocss:
         specifier: ~66.13.1
-        version: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unocss-preset-scrollbar:
         specifier: ~4.0.0
-        version: 4.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+        version: 4.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       vite-plugin-devtools-json:
         specifier: ~1.1.2
         version: 1.1.2(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -400,8 +400,8 @@ packages:
   '@astrojs/underscore-redirects@1.0.5':
     resolution: {integrity: sha512-2aQPCe2BtcVUJJZ6teLFib89Xkt+vTnqDvmOxGKCaJYpuYbnx6ES7AC/82bTf0rpIvy0bUtw4VgKLjv00e8/2Q==}
 
-  '@astrojs/vercel@11.0.22':
-    resolution: {integrity: sha512-GPfR3zhiLdRwcb8JxEgoN4USf755TY2msDYcg9275sw6D1x0B08hZKNmkXo2wcRObUUiaUx6s6O6yY0Ms2GTGw==}
+  '@astrojs/vercel@12.0.0':
+    resolution: {integrity: sha512-VBCE5Kxr0yCITyvJwPHnqkNJo+yiyn6jtZN45NJ0FfjgPq83uBxeI2KcI572bAQNdRG1VHFxSSydtjOHzPvKbg==}
     peerDependencies:
       astro: ^7.0.0
 
@@ -3086,15 +3086,15 @@ packages:
       vue-router:
         optional: true
 
-  '@vercel/cli-config@0.5.0':
-    resolution: {integrity: sha512-ERn+yBAmw/SpMRZnA1CAIUxG2RfA+KbQqLtN41AltXxZSyTDVHfXoZprmXrCVIEQmYdWOQ7grmfyESTAS+K7yA==}
+  '@vercel/cli-config@0.4.0':
+    resolution: {integrity: sha512-7+DnWjfcHA/u2FjiPMknhlqZFmJZZq1qS5ziIxNH+3zNBo2U4NQjkJABKDGMZlLBlBLK94RXuA2dceC4SCFumA==}
 
   '@vercel/cli-exec@1.1.0':
     resolution: {integrity: sha512-g7i9LUiBddzrXTi26DzMMbqcFGsKT++2f4ju+JjCVdpMFzVQz/K2eoossmvq0Ca7KryE4hpHcSAE2vY8fWct5Q==}
     engines: {node: '>= 18'}
 
-  '@vercel/functions@3.12.2':
-    resolution: {integrity: sha512-EW6Q6aHVwrZt5bdxAuuGObNnOzU6x+4bJ1rMcTnXVZgbnkqYpKOjXCA4AR2yyz3T0t0HBCVf0nCUnBdRX2kuWw==}
+  '@vercel/functions@3.12.1':
+    resolution: {integrity: sha512-SuKIj/2jfPFoIOBQVv0EWyVa8gZH2hkzypncDwT7hK9p7LoazDmMSVPtN2Kd5TUPBIT7L7Bz3KwfN0+B2ISJMg==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
@@ -3104,6 +3104,11 @@ packages:
         optional: true
       ws:
         optional: true
+
+  '@vercel/nft@1.11.20':
+    resolution: {integrity: sha512-3Mab+fzJNKt+a4qwEYLDHasoAmjien7FlOKAIoDA9ZgJkTKc126jb9GXDQqtnVsDBS/34ZSqLRw00f0Vspb/tw==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@vercel/nft@1.11.22':
     resolution: {integrity: sha512-dq1LzcwXr7W9r8JRRf+3lbsmo4MIH7BbHZd0iI89kqrYaDxiwLtPy/zeu14KPxOgCM6NY4BASle1vQ0IvSLlxg==}
@@ -3115,8 +3120,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vercel/oidc@5.0.2':
-    resolution: {integrity: sha512-ZCwJ923DzaGq+j5B0LB1cTacQ+kCp9q6QbHkEeRvaDmrYKSBHouzHTEzwjEajpfB/+hw9qKSAD4cQUBTBzSbaw==}
+  '@vercel/oidc@5.0.1':
+    resolution: {integrity: sha512-AaJchX1vXUOJy8WsBFRqJ0nANcCzyPebYE5tu4Ld6WC0O4/bMQM9C5EmZrI0lrFXdcGcy2QyVmTma8GcncmTTw==}
     engines: {node: '>= 20'}
 
   '@vercel/routing-utils@6.6.1':
@@ -3480,6 +3485,10 @@ packages:
 
   brace-expansion@2.1.8:
     resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
+
+  brace-expansion@5.1.2:
+    resolution: {integrity: sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==}
+    engines: {node: 20 || >=22}
 
   brace-expansion@5.1.4:
     resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
@@ -4578,6 +4587,10 @@ packages:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
 
+  glob@14.0.7:
+    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
+    engines: {node: 18 || 20 || >=22}
+
   glob@14.0.8:
     resolution: {integrity: sha512-w68coPgTFGTQL94gtdcEn5pStLRCySYfa4ixIAjvGPBt5mAsLGc4idY61sWUiy8SO3EfZ10UPzAgcnSikzYh7g==}
     engines: {node: 18 || 20 || >=22}
@@ -5461,6 +5474,10 @@ packages:
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
+
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+    engines: {node: 20 || >=22}
 
   minimatch@11.0.11:
     resolution: {integrity: sha512-GGZfWn3zoRfFgA8C/jQuw2NYC9NRF8T9NpQARab2t1QDZg5zTnfOMtq/1RzIVv0/L5AAdtEZOguGVfQYCws6bQ==}
@@ -7266,15 +7283,15 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/netlify@8.2.14(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(jiti@2.7.0)(rollup@4.70.0)(supports-color@7.2.0)(terser@5.51.4)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))(yaml@2.9.1)':
+  '@astrojs/netlify@8.2.14(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(jiti@2.7.0)(rollup@4.70.0)(supports-color@7.2.0)(terser@5.51.4)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@astrojs/underscore-redirects': 1.0.5
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
       '@netlify/functions': 6.2.0
-      '@netlify/vite-plugin': 3.1.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@netlify/vite-plugin': 3.1.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vercel/nft': 1.11.22(rollup@4.70.0)(supports-color@7.2.0)
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       rolldown: 1.2.19
       tinyglobby: 0.2.17
       vite: 8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
@@ -7301,10 +7318,10 @@ snapshots:
       - unstorage
       - yaml
 
-  '@astrojs/node@11.1.15(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(supports-color@7.2.0)':
+  '@astrojs/node@11.1.15(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(supports-color@7.2.0)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       send: 1.2.1(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
@@ -7357,12 +7374,12 @@ snapshots:
     transitivePeerDependencies:
       - vite
 
-  '@astrojs/svelte@9.1.6(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.1)':
+  '@astrojs/svelte@9.1.6(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@astrojs/svelte-renderer': 0.1.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@sveltejs/vite-plugin-svelte': 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte2tsx: 0.7.64(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
       typescript: 6.0.3
@@ -7390,15 +7407,15 @@ snapshots:
 
   '@astrojs/underscore-redirects@1.0.5': {}
 
-  '@astrojs/vercel@11.0.22(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(rollup@4.70.0)(supports-color@7.2.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
+  '@astrojs/vercel@12.0.0(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(rollup@4.70.0)(supports-color@7.2.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@vercel/analytics': 2.0.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
-      '@vercel/functions': 3.12.2
-      '@vercel/nft': 1.11.22(rollup@4.70.0)(supports-color@7.2.0)
+      '@vercel/functions': 3.12.1
+      '@vercel/nft': 1.11.20(rollup@4.70.0)(supports-color@7.2.0)
       '@vercel/routing-utils': 6.6.1
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      rolldown: 1.2.19
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      rolldown: 1.3.4
       tinyglobby: 0.2.17
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-web-identity'
@@ -8626,10 +8643,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@julr/unocss-preset-heropatterns@2.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
+  '@julr/unocss-preset-heropatterns@2.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
       '@unocss/preset-mini': 65.5.0
-      unocss: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      unocss: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   '@keyv/bigmap@1.3.1(keyv@5.6.0)':
     dependencies:
@@ -8793,7 +8810,7 @@ snapshots:
       parse-gitignore: 2.0.0
       semver: 7.8.6
 
-  '@netlify/dev@5.2.7(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))':
+  '@netlify/dev@5.2.7(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))':
     dependencies:
       '@netlify/ai': 1.0.4
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
@@ -8803,7 +8820,7 @@ snapshots:
       '@netlify/edge-functions-dev': 2.0.11
       '@netlify/functions-dev': 2.0.22(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)
       '@netlify/headers': 3.0.7
-      '@netlify/images': 2.0.8(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))
+      '@netlify/images': 2.0.8(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))
       '@netlify/redirects': 4.1.5
       '@netlify/runtime': 5.0.17(supports-color@7.2.0)
       '@netlify/server-dev': 0.1.11
@@ -8891,9 +8908,9 @@ snapshots:
     dependencies:
       '@netlify/headers-parser': 10.1.1
 
-  '@netlify/images@2.0.8(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))':
+  '@netlify/images@2.0.8(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))':
     dependencies:
-      ipx: 4.1.0(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))
+      ipx: 4.1.0(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))
     transitivePeerDependencies:
       - '@types/node'
       - unstorage
@@ -8958,9 +8975,9 @@ snapshots:
 
   '@netlify/types@3.3.1': {}
 
-  '@netlify/vite-plugin@3.1.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@netlify/vite-plugin@3.1.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@netlify/dev': 5.2.7(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2))
+      '@netlify/dev': 5.2.7(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1))
       '@netlify/dev-utils': 6.1.1
       dedent: 1.7.2
       vite: 8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
@@ -9811,12 +9828,12 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@unocss/core': 66.13.1
       '@unocss/reset': 66.13.1
       '@unocss/vite': 66.13.1(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       vite: 8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
@@ -10100,7 +10117,7 @@ snapshots:
     optionalDependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
-  '@vercel/cli-config@0.5.0':
+  '@vercel/cli-config@0.4.0':
     dependencies:
       xdg-app-paths: 5.1.0
       zod: 4.6.7
@@ -10109,9 +10126,28 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.12.2':
+  '@vercel/functions@3.12.1':
     dependencies:
-      '@vercel/oidc': 5.0.2
+      '@vercel/oidc': 5.0.1
+
+  '@vercel/nft@1.11.20(rollup@4.70.0)(supports-color@7.2.0)':
+    dependencies:
+      '@mapbox/node-pre-gyp': 2.0.3(supports-color@7.2.0)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.0)
+      acorn: 8.19.0
+      acorn-import-attributes: 1.9.5(acorn@8.19.0)
+      async-sema: 3.1.1
+      bindings: 1.5.0
+      estree-walker: 2.0.2
+      glob: 14.0.7
+      graceful-fs: 4.2.12
+      node-gyp-build: 4.8.4
+      picomatch: 4.0.7
+      resolve-from: 5.0.0
+    transitivePeerDependencies:
+      - encoding
+      - rollup
+      - supports-color
 
   '@vercel/nft@1.11.22(rollup@4.70.0)(supports-color@7.2.0)':
     dependencies:
@@ -10151,9 +10187,9 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/oidc@5.0.2':
+  '@vercel/oidc@5.0.1':
     dependencies:
-      '@vercel/cli-config': 0.5.0
+      '@vercel/cli-config': 0.4.0
       '@vercel/cli-exec': 1.1.0
 
   '@vercel/routing-utils@6.6.1':
@@ -10163,7 +10199,7 @@ snapshots:
     optionalDependencies:
       ajv: 6.15.0
 
-  '@vite-pwa/astro@2.0.5(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vite-pwa/astro@2.0.5(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@unplugin-pwa/core': 0.0.10(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@unplugin-pwa/inspector': 0.0.10
@@ -10171,7 +10207,7 @@ snapshots:
       '@vite-pwa/workbox-build': 8.0.15(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@vite-pwa/workbox-swkit': 8.0.15
       '@vite-pwa/workbox-window': 8.0.15
-      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       magicast: 0.5.5
       rolldown: 1.2.19
@@ -10413,7 +10449,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
+  astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.3
@@ -10461,7 +10497,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.0.3
-      unstorage: 1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)
+      unstorage: 1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)
       verkit: 0.5.0
       vite: 8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -10638,6 +10674,10 @@ snapshots:
   brace-expansion@2.1.8:
     dependencies:
       balanced-match: 1.0.2
+
+  brace-expansion@5.1.2:
+    dependencies:
+      balanced-match: 4.0.4
 
   brace-expansion@5.1.4:
     dependencies:
@@ -11858,6 +11898,12 @@ snapshots:
       minipass: 7.1.3
       path-scurry: 2.0.2
 
+  glob@14.0.7:
+    dependencies:
+      minimatch: 11.0.10
+      minipass: 7.1.3
+      path-scurry: 3.0.3
+
   glob@14.0.8:
     dependencies:
       minimatch: 11.0.11
@@ -12031,12 +12077,12 @@ snapshots:
       hasown: 2.0.4
       side-channel: 1.1.1
 
-  ipx@4.1.0(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)):
+  ipx@4.1.0(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)):
     dependencies:
       sharp: 0.35.6
       srvx: 1.0.8
     optionalDependencies:
-      unstorage: 1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)
+      unstorage: 1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)
     transitivePeerDependencies:
       - '@types/node'
 
@@ -12864,6 +12910,11 @@ snapshots:
   minimatch@10.2.6:
     dependencies:
       brace-expansion: 5.1.4
+
+  minimatch@11.0.10:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.0
+      brace-expansion: 5.1.2
 
   minimatch@11.0.11:
     dependencies:
@@ -14346,12 +14397,12 @@ snapshots:
     dependencies:
       normalize-path: 2.1.1
 
-  unocss-preset-scrollbar@4.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))):
+  unocss-preset-scrollbar@4.0.0(unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))):
     dependencies:
       '@unocss/preset-mini': 66.14.0
-      unocss: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      unocss: 66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+  unocss@66.13.1(@oxc-project/types@0.156.0)(@unocss/astro@66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(cac@7.1.1)(rolldown@1.2.19)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@unocss/cli': 66.13.1
       '@unocss/core': 66.13.1
@@ -14372,7 +14423,7 @@ snapshots:
       '@unocss/transformer-variant-group': 66.13.1
       '@unocss/vite': 66.13.1(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
     optionalDependencies:
-      '@unocss/astro': 66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@unocss/astro': 66.13.1(astro@7.4.14(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(cac@7.1.1)(srvx@1.0.8)(vite@8.4.2(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@devframes/agentic'
       - '@oxc-project/types'
@@ -14388,7 +14439,7 @@ snapshots:
       pathe: 2.0.3
       picomatch: 4.0.7
 
-  unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.2):
+  unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0))(@vercel/functions@3.12.1):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -14400,7 +14451,7 @@ snapshots:
       ufo: 1.6.4
     optionalDependencies:
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
-      '@vercel/functions': 3.12.2
+      '@vercel/functions': 3.12.1
 
   upath@1.2.0: {}
 
