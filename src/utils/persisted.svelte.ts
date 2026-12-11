@@ -7,13 +7,27 @@ export const persistedState: typeof createPersistedState = (key, initialValue, o
   try {
     return createPersistedState(key, initialValue, options)
   } catch {
+    const beforeWrite = options?.beforeWrite ?? ((value: typeof initialValue) => value)
     let state = $state(initialValue)
+
+    // mirror updateStorage: run beforeWrite so its side effects (e.g. the
+    // localStorageSet event) keep driving the app, and route hook errors to onWriteError
+    const write = (newValue: typeof initialValue) => {
+      try {
+        state = beforeWrite(newValue)
+      } catch(error) {
+        const onWriteError = options?.onWriteError ?? console.error
+        onWriteError(error)
+        state = newValue
+      }
+    }
+
     return {
       get value() { return state },
-      set value(newValue) { state = newValue },
+      set value(newValue) { write(newValue) },
       get current() { return state },
-      set current(newValue) { state = newValue },
-      reset() { state = initialValue },
+      set current(newValue) { write(newValue) },
+      reset() { write(initialValue) },
     }
   }
 }
