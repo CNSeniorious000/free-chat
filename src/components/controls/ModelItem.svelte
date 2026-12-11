@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { PUBLIC_DEFAULT_MODEL } from 'astro:env/client'
-  import { persistedState } from 'svelte-persisted-state'
+
+  import { persistedState } from '../../utils/persisted.svelte.ts'
 
   type Model = 'deepseek-flash' | 'mimo-v2.6-pro' | 'mimo-v2.6-flash' | 'k3.1-pro' | 'stealth/tinsel-alpha' | 'particle-ai/particle-1:free' | 'nvidia/nemotron-3.5-super-vl:free' | 'nvidia/nemotron-3-ultra-550b-a55b:free' | 'recursive/flint-v1.1:free'
 

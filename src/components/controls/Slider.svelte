@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Slider } from 'bits-ui'
-  import { persistedState } from 'svelte-persisted-state'
+
+  import { persistedState } from '../../utils/persisted.svelte.ts'
 
   interface Props {
     key: string;
@@ -13,7 +14,9 @@
   const value = persistedState(key, initial)
 
   $effect(() => {
-    value.current === undefined && localStorage.removeItem(key)
+    if (value.current === undefined) {
+      try { localStorage.removeItem(key) } catch { /* storage denied */ }
+    }
   })
 </script>
 

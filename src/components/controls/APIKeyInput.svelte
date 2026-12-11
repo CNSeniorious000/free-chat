@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { persistedState } from 'svelte-persisted-state'
-
   import { parseStoredApiKey } from '@/utils/auth'
+
+  import { persistedState } from '../../utils/persisted.svelte.ts'
 
   const apiKey = persistedState('apiKey', '', {
     serializer: {

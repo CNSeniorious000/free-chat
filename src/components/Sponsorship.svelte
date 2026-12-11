@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { persistedState } from 'svelte-persisted-state'
   import { toast, Toaster } from 'svelte-sonner'
   import { quintIn, quintOut } from 'svelte/easing'
   import { fade, fly, slide } from 'svelte/transition'
 
   import { MessagesEvent } from '@/utils/events'
 
+  import { persistedState } from '../utils/persisted.svelte.ts'
   import Modal from './Modal.svelte'
 
   const lastTime = persistedState('lastTime', 0)

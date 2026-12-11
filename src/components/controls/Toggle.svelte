@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { persistedState } from 'svelte-persisted-state'
   import { scale } from 'svelte/transition'
+
+  import { persistedState } from '../../utils/persisted.svelte.ts'
 
   interface Props {
     key: string;

@@ -23,13 +23,17 @@ export function parseStoredApiKey(value: string | null) {
 }
 
 export function getStoredApiKey() {
-  const storedValue = localStorage.getItem('apiKey')
-  const apiKey = parseStoredApiKey(storedValue) ?? ''
+  try {
+    const storedValue = localStorage.getItem('apiKey')
+    const apiKey = parseStoredApiKey(storedValue) ?? ''
 
-  if (apiKey === '' && storedValue !== null && storedValue !== '')
-    localStorage.setItem('apiKey', '')
+    if (apiKey === '' && storedValue !== null && storedValue !== '')
+      localStorage.setItem('apiKey', '')
 
-  return apiKey
+    return apiKey
+  } catch {
+    return '' // storage denied
+  }
 }
 
 async function digestMessage(message: string) {
