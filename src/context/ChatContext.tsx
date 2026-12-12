@@ -483,7 +483,8 @@ export const ChatProvider: ParentComponent<{ userAgent?: string }> = (props) => 
       // ignore
     }
 
-    const storedPattern = localStorage.getItem('pattern')
+    let storedPattern: string | null = null
+    try { storedPattern = localStorage.getItem('pattern') } catch { /* storage denied */ }
     setBackgroundPattern(storedPattern === 'classic' ? 'classic' : 'endless')
 
     makeEventListener(document, 'localStorageSet', (event) => {

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { persistedState } from 'svelte-persisted-state'
-
+  import { persistedState } from '../../utils/persisted.svelte.ts'
   import { ripple } from '../../utils/ripple'
 
   function asIs(value: string) {
