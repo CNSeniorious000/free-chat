@@ -9,6 +9,10 @@ strictPeerDependencies: true
 shellEmulator: true
 packages: [] # pnpm 9 (Vercel's version for lockfile v9) treats any pnpm-workspace.yaml as a monorepo and fails without this
 
+# Keep in sync with package.json resolutions for Vercel builds using pnpm 9.
+overrides:
+  babel-plugin-jsx-dom-expressions>parse5: 8.1.1
+
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
