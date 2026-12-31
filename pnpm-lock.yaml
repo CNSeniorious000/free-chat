@@ -158,7 +158,7 @@ importers:
         version: 2.0.5(astro@7.5.5(@netlify/blobs@11.1.15(supports-color@7.2.0))(@typescript-eslint/types@8.79.0)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.5.1)(typescript@6.0.3)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       bits-ui:
         specifier: ~2.24.4
-        version: 2.24.4(@internationalized/date@3.12.4)(svelte@5.64.0(@typescript-eslint/types@8.79.0))
+        version: 2.24.5(@internationalized/date@3.12.4)(svelte@5.64.0(@typescript-eslint/types@8.79.0))
       eslint-plugin-astro:
         specifier: ~3.2.3
         version: 3.2.3(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -3431,8 +3431,8 @@ packages:
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
-  bits-ui@2.24.4:
-    resolution: {integrity: sha512-AYqbpTOMxRPTuxgExCLeVwzJQJTSoiXSqGO6oDpFarc6suKFT0Jc3UngN2tRYfNx8hc/JcAgVicTSCe0/Nf0BQ==}
+  bits-ui@2.24.5:
+    resolution: {integrity: sha512-crhrsqzq8oePDUGDL4Nty5qu3fyepcvh7UwUWlyqhwi6+i9Fd57xdwdkHQy5cS5y7Y35Q+szSE1URwr3W/VZwQ==}
     engines: {node: '>=20'}
     peerDependencies:
       '@internationalized/date': ^3.8.1
@@ -10558,7 +10558,7 @@ snapshots:
     dependencies:
       file-uri-to-path: 1.0.0
 
-  bits-ui@2.24.4(@internationalized/date@3.12.4)(svelte@5.64.0(@typescript-eslint/types@8.79.0)):
+  bits-ui@2.24.5(@internationalized/date@3.12.4)(svelte@5.64.0(@typescript-eslint/types@8.79.0)):
     dependencies:
       '@floating-ui/core': 1.8.1
       '@floating-ui/dom': 1.8.1
